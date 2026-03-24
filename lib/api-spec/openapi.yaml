@@ -1,22 +1,28 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Chocolate app API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: chocolates
+    description: Chocolate catalog operations
+  - name: logs
+    description: User chocolate log operations
+  - name: recommend
+    description: Chocolate recommendation operations
+  - name: diagnosis
+    description: Chocolate diagnosis operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +30,225 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /chocolates:
+    get:
+      operationId: listChocolates
+      tags: [chocolates]
+      summary: List and search chocolates
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+          description: Search query (name or brand)
+        - name: category
+          in: query
+          schema:
+            type: string
+          description: Filter by category
+        - name: origin
+          in: query
+          schema:
+            type: string
+          description: Filter by origin country
+        - name: minCacao
+          in: query
+          schema:
+            type: number
+          description: Minimum cacao percentage
+        - name: maxCacao
+          in: query
+          schema:
+            type: number
+          description: Maximum cacao percentage
+      responses:
+        "200":
+          description: List of chocolates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Chocolate"
+  /chocolates/{id}:
+    get:
+      operationId: getChocolate
+      tags: [chocolates]
+      summary: Get chocolate detail
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Chocolate detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chocolate"
+        "404":
+          description: Not found
+  /chocolates/compare:
+    post:
+      operationId: compareChocolates
+      tags: [chocolates]
+      summary: Compare multiple chocolates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompareRequest"
+      responses:
+        "200":
+          description: Compared chocolates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Chocolate"
+  /recommend:
+    post:
+      operationId: getRecommendations
+      tags: [recommend]
+      summary: Get chocolate recommendations based on mood and scene
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecommendRequest"
+      responses:
+        "200":
+          description: Recommended chocolates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecommendResponse"
+  /chocolate-logs:
+    get:
+      operationId: listChocolateLogs
+      tags: [logs]
+      summary: List user chocolate logs
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [eaten, wishlist]
+          description: Filter by log type
+      responses:
+        "200":
+          description: List of chocolate logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChocolateLog"
+    post:
+      operationId: createChocolateLog
+      tags: [logs]
+      summary: Add a chocolate to eaten or wishlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChocolateLogBody"
+      responses:
+        "201":
+          description: Created log entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChocolateLog"
+  /chocolate-logs/{id}:
+    delete:
+      operationId: deleteChocolateLog
+      tags: [logs]
+      summary: Remove a chocolate log entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+    patch:
+      operationId: updateChocolateLog
+      tags: [logs]
+      summary: Update a chocolate log entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateChocolateLogBody"
+      responses:
+        "200":
+          description: Updated log entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChocolateLog"
+  /diagnosis:
+    post:
+      operationId: getDiagnosis
+      tags: [diagnosis]
+      summary: Get chocolate personality or mood diagnosis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiagnosisRequest"
+      responses:
+        "200":
+          description: Diagnosis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiagnosisResponse"
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [chocolates]
+      summary: List all chocolate categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+  /origins:
+    get:
+      operationId: listOrigins
+      tags: [chocolates]
+      summary: List all chocolate origins
+      responses:
+        "200":
+          description: List of origins
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
 components:
   schemas:
     HealthStatus:
@@ -33,4 +258,180 @@ components:
           type: string
       required:
         - status
-
+    Chocolate:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        brand:
+          type: string
+        category:
+          type: string
+        origin:
+          type: string
+        cacaoPercentage:
+          type: number
+        flavorProfile:
+          type: array
+          items:
+            type: string
+        description:
+          type: string
+        brandStory:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        price:
+          type: ["string", "null"]
+        moodTags:
+          type: array
+          items:
+            type: string
+        sceneTags:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - name
+        - brand
+        - category
+        - origin
+        - cacaoPercentage
+        - flavorProfile
+        - description
+        - brandStory
+        - moodTags
+        - sceneTags
+    CompareRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer
+      required:
+        - ids
+    RecommendRequest:
+      type: object
+      properties:
+        mood:
+          type: string
+        scene:
+          type: string
+        freeText:
+          type: string
+      required: []
+    RecommendResponse:
+      type: object
+      properties:
+        chocolates:
+          type: array
+          items:
+            $ref: "#/components/schemas/Chocolate"
+        reason:
+          type: string
+      required:
+        - chocolates
+        - reason
+    ChocolateLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        chocolateId:
+          type: integer
+        type:
+          type: string
+          enum: [eaten, wishlist]
+        rating:
+          type: ["integer", "null"]
+        note:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        chocolate:
+          $ref: "#/components/schemas/Chocolate"
+      required:
+        - id
+        - chocolateId
+        - type
+        - createdAt
+        - chocolate
+    CreateChocolateLogBody:
+      type: object
+      properties:
+        chocolateId:
+          type: integer
+        type:
+          type: string
+          enum: [eaten, wishlist]
+        rating:
+          type: ["integer", "null"]
+        note:
+          type: ["string", "null"]
+      required:
+        - chocolateId
+        - type
+    UpdateChocolateLogBody:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [eaten, wishlist]
+        rating:
+          type: ["integer", "null"]
+        note:
+          type: ["string", "null"]
+    DiagnosisRequest:
+      type: object
+      properties:
+        diagnosisType:
+          type: string
+          enum: [personality, mood_condition]
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiagnosisAnswer"
+      required:
+        - diagnosisType
+        - answers
+    DiagnosisAnswer:
+      type: object
+      properties:
+        questionId:
+          type: string
+        answer:
+          type: string
+      required:
+        - questionId
+        - answer
+    DiagnosisResponse:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        chocolateType:
+          type: string
+        recommendedChocolates:
+          type: array
+          items:
+            $ref: "#/components/schemas/Chocolate"
+        traits:
+          type: array
+          items:
+            type: string
+        advice:
+          type: string
+      required:
+        - title
+        - description
+        - chocolateType
+        - recommendedChocolates
+        - traits
+        - advice

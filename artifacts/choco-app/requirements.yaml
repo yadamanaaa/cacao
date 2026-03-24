@@ -1,0 +1,19 @@
+packages:
+  "framer-motion": "For page transitions and elegant animations matching the premium feel"
+  "react-hook-form": "For form state management in diagnosis and logs"
+  "@hookform/resolvers": "For Zod validation integration"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for merging tailwind classes without style conflicts"
+
+images:
+  - path: "artifacts/choco-app/public/images/hero-chocolate.png"
+    description: "Elegant, high-end macro photography of rich, glossy dark chocolate being poured or swirled, warm amber lighting, soft focus background, highly appetizing, premium aesthetic"
+    aspect_ratio: "16:9"
+  - path: "artifacts/choco-app/public/images/diagnosis-bg.png"
+    description: "Aesthetically pleasing, cozy and luxurious cafe setting with a steaming cup of hot chocolate and artisanal chocolate truffles on a warm wooden table, warm golden hour lighting, soft bokeh"
+    aspect_ratio: "16:9"
+
+notes:
+  - "The app uses a warm, elegant chocolate-themed color palette."
+  - "Diagnosis questions are hardcoded in the frontend since the API only handles submitting answers."
+  - "All text is in Japanese as requested."
