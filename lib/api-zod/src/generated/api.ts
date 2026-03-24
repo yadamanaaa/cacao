@@ -40,6 +40,11 @@ export const ListChocolatesResponseItem = zod.object({
   moodTags: zod.array(zod.string()),
   sceneTags: zod.array(zod.string()),
   pairingTags: zod.array(zod.string()),
+  shape: zod.string().nullish(),
+  ingredients: zod.string().nullish(),
+  salesChannel: zod.string().nullish(),
+  method: zod.string().nullish(),
+  certifications: zod.array(zod.string()),
 });
 export const ListChocolatesResponse = zod.array(ListChocolatesResponseItem);
 
@@ -65,6 +70,11 @@ export const GetChocolateResponse = zod.object({
   moodTags: zod.array(zod.string()),
   sceneTags: zod.array(zod.string()),
   pairingTags: zod.array(zod.string()),
+  shape: zod.string().nullish(),
+  ingredients: zod.string().nullish(),
+  salesChannel: zod.string().nullish(),
+  method: zod.string().nullish(),
+  certifications: zod.array(zod.string()),
 });
 
 /**
@@ -89,6 +99,11 @@ export const CompareChocolatesResponseItem = zod.object({
   moodTags: zod.array(zod.string()),
   sceneTags: zod.array(zod.string()),
   pairingTags: zod.array(zod.string()),
+  shape: zod.string().nullish(),
+  ingredients: zod.string().nullish(),
+  salesChannel: zod.string().nullish(),
+  method: zod.string().nullish(),
+  certifications: zod.array(zod.string()),
 });
 export const CompareChocolatesResponse = zod.array(
   CompareChocolatesResponseItem,
@@ -121,6 +136,11 @@ export const GetRecommendationsResponse = zod.object({
       moodTags: zod.array(zod.string()),
       sceneTags: zod.array(zod.string()),
       pairingTags: zod.array(zod.string()),
+      shape: zod.string().nullish(),
+      ingredients: zod.string().nullish(),
+      salesChannel: zod.string().nullish(),
+      method: zod.string().nullish(),
+      certifications: zod.array(zod.string()),
     }),
   ),
   reason: zod.string(),
@@ -158,6 +178,11 @@ export const ListChocolateLogsResponseItem = zod.object({
     moodTags: zod.array(zod.string()),
     sceneTags: zod.array(zod.string()),
     pairingTags: zod.array(zod.string()),
+    shape: zod.string().nullish(),
+    ingredients: zod.string().nullish(),
+    salesChannel: zod.string().nullish(),
+    method: zod.string().nullish(),
+    certifications: zod.array(zod.string()),
   }),
 });
 export const ListChocolateLogsResponse = zod.array(
@@ -216,6 +241,11 @@ export const UpdateChocolateLogResponse = zod.object({
     moodTags: zod.array(zod.string()),
     sceneTags: zod.array(zod.string()),
     pairingTags: zod.array(zod.string()),
+    shape: zod.string().nullish(),
+    ingredients: zod.string().nullish(),
+    salesChannel: zod.string().nullish(),
+    method: zod.string().nullish(),
+    certifications: zod.array(zod.string()),
   }),
 });
 
@@ -252,10 +282,61 @@ export const GetDiagnosisResponse = zod.object({
       moodTags: zod.array(zod.string()),
       sceneTags: zod.array(zod.string()),
       pairingTags: zod.array(zod.string()),
+      shape: zod.string().nullish(),
+      ingredients: zod.string().nullish(),
+      salesChannel: zod.string().nullish(),
+      method: zod.string().nullish(),
+      certifications: zod.array(zod.string()),
     }),
   ),
   traits: zod.array(zod.string()),
   advice: zod.string(),
+});
+
+/**
+ * @summary List reviews for a chocolate
+ */
+export const ListChocolateReviewsParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListChocolateReviewsResponseItem = zod.object({
+  id: zod.number(),
+  chocolateId: zod.number(),
+  rating: zod.number(),
+  meltSpeed: zod.number(),
+  sweetnessWeight: zod.number(),
+  temperatureChange: zod.number(),
+  moistureLevel: zod.number(),
+  textures: zod.array(zod.string()),
+  acidType: zod.string().nullish(),
+  bitterType: zod.string().nullish(),
+  sweetType: zod.string().nullish(),
+  comment: zod.string().nullish(),
+  createdAt: zod.date(),
+});
+export const ListChocolateReviewsResponse = zod.array(
+  ListChocolateReviewsResponseItem,
+);
+
+/**
+ * @summary Submit a sensory review for a chocolate
+ */
+export const CreateChocolateReviewParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const CreateChocolateReviewBody = zod.object({
+  rating: zod.number(),
+  meltSpeed: zod.number(),
+  sweetnessWeight: zod.number(),
+  temperatureChange: zod.number(),
+  moistureLevel: zod.number(),
+  textures: zod.array(zod.string()),
+  acidType: zod.string().nullish(),
+  bitterType: zod.string().nullish(),
+  sweetType: zod.string().nullish(),
+  comment: zod.string().nullish(),
 });
 
 /**

@@ -41,14 +41,15 @@ artifacts-monorepo/
 
 A Japanese-language chocolate recommendation and collection app with 4 main pages:
 
-1. **おすすめ (/)** - Mood/scene-based chocolate recommendations
-2. **探す・比較 (/search)** - Search, filter, compare chocolates
-3. **マイコレクション (/collection)** - Track eaten & wishlist chocolates
-4. **チョコ診断 (/diagnosis)** - Personality & mood/condition diagnosis
+1. **おすすめ (/)** - Mood/scene-based chocolate recommendations with drink pairing
+2. **図鑑 (/search)** - Chocolate encyclopedia with search, filter, compare
+3. **マイリスト (/collection)** - Track eaten & wishlist chocolates
+4. **診断 (/diagnosis)** - Personality & mood/condition diagnosis
 
 ### Database Tables
-- `chocolates` - Chocolate catalog (name, brand, category, origin, cacao%, flavor profile, mood/scene/pairing tags)
+- `chocolates` - Chocolate catalog (name, brand, category, origin, cacao%, flavor profile, mood/scene/pairing tags, shape, ingredients, salesChannel, method, certifications)
 - `chocolate_logs` - User's eaten/wishlist records with ratings and notes
+- `chocolate_reviews` - Sensory evaluation reviews (rating, meltSpeed, sweetnessWeight, temperatureChange, moistureLevel, textures, acidType, bitterType, sweetType, comment)
 
 ### API Endpoints
 - `GET /api/chocolates` - List/search chocolates (params: q, category, origin, minCacao, maxCacao)
@@ -59,12 +60,14 @@ A Japanese-language chocolate recommendation and collection app with 4 main page
 - `POST /api/chocolate-logs` - Create log entry
 - `PATCH /api/chocolate-logs/:id` - Update log entry
 - `DELETE /api/chocolate-logs/:id` - Delete log entry
+- `GET /api/chocolates/:id/reviews` - List reviews for a chocolate
+- `POST /api/chocolates/:id/reviews` - Submit a sensory review
 - `POST /api/diagnosis` - Get personality/mood diagnosis
 - `GET /api/categories` - List categories
 - `GET /api/origins` - List origins
 
 ### Seed Data
-- 20 Japanese/international chocolates with mood/scene/pairing tags
+- 20 Japanese/international chocolates with full details (mood/scene/pairing tags, shape, ingredients, sales channel, method, certifications)
 - Run seed: `pnpm --filter @workspace/scripts run seed-chocolates`
 
 ## TypeScript & Composite Projects

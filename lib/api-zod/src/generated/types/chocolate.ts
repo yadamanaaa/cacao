@@ -23,4 +23,13 @@ export interface Chocolate {
   moodTags: string[];
   sceneTags: string[];
   pairingTags: string[];
+  /** @nullable */
+  shape?: string | null;
+  /** @nullable */
+  ingredients?: string | null;
+  /** @nullable */
+  salesChannel?: string | null;
+  /** @nullable */
+  method?: string | null;
+  certifications: string[];
 }

@@ -42,6 +42,12 @@ router.get("/chocolate-logs", async (req, res): Promise<void> => {
         price: chocolatesTable.price,
         moodTags: chocolatesTable.moodTags,
         sceneTags: chocolatesTable.sceneTags,
+        pairingTags: chocolatesTable.pairingTags,
+        shape: chocolatesTable.shape,
+        ingredients: chocolatesTable.ingredients,
+        salesChannel: chocolatesTable.salesChannel,
+        method: chocolatesTable.method,
+        certifications: chocolatesTable.certifications,
       },
     })
     .from(chocolateLogsTable)

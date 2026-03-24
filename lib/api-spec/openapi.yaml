@@ -17,6 +17,8 @@ tags:
     description: Chocolate recommendation operations
   - name: diagnosis
     description: Chocolate diagnosis operations
+  - name: reviews
+    description: Chocolate review operations
 paths:
   /healthz:
     get:
@@ -221,6 +223,49 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DiagnosisResponse"
+  /chocolates/{id}/reviews:
+    get:
+      operationId: listChocolateReviews
+      tags: [reviews]
+      summary: List reviews for a chocolate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChocolateReview"
+    post:
+      operationId: createChocolateReview
+      tags: [reviews]
+      summary: Submit a sensory review for a chocolate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChocolateReviewBody"
+      responses:
+        "201":
+          description: Created review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChocolateReview"
   /categories:
     get:
       operationId: listCategories
@@ -297,6 +342,18 @@ components:
           type: array
           items:
             type: string
+        shape:
+          type: ["string", "null"]
+        ingredients:
+          type: ["string", "null"]
+        salesChannel:
+          type: ["string", "null"]
+        method:
+          type: ["string", "null"]
+        certifications:
+          type: array
+          items:
+            type: string
       required:
         - id
         - name
@@ -310,6 +367,7 @@ components:
         - moodTags
         - sceneTags
         - pairingTags
+        - certifications
     CompareRequest:
       type: object
       properties:
@@ -442,3 +500,77 @@ components:
         - recommendedChocolates
         - traits
         - advice
+    ChocolateReview:
+      type: object
+      properties:
+        id:
+          type: integer
+        chocolateId:
+          type: integer
+        rating:
+          type: integer
+        meltSpeed:
+          type: integer
+        sweetnessWeight:
+          type: integer
+        temperatureChange:
+          type: integer
+        moistureLevel:
+          type: integer
+        textures:
+          type: array
+          items:
+            type: string
+        acidType:
+          type: ["string", "null"]
+        bitterType:
+          type: ["string", "null"]
+        sweetType:
+          type: ["string", "null"]
+        comment:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - chocolateId
+        - rating
+        - meltSpeed
+        - sweetnessWeight
+        - temperatureChange
+        - moistureLevel
+        - textures
+        - createdAt
+    CreateChocolateReviewBody:
+      type: object
+      properties:
+        rating:
+          type: integer
+        meltSpeed:
+          type: integer
+        sweetnessWeight:
+          type: integer
+        temperatureChange:
+          type: integer
+        moistureLevel:
+          type: integer
+        textures:
+          type: array
+          items:
+            type: string
+        acidType:
+          type: ["string", "null"]
+        bitterType:
+          type: ["string", "null"]
+        sweetType:
+          type: ["string", "null"]
+        comment:
+          type: ["string", "null"]
+      required:
+        - rating
+        - meltSpeed
+        - sweetnessWeight
+        - temperatureChange
+        - moistureLevel
+        - textures

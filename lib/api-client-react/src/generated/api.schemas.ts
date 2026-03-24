@@ -26,6 +26,15 @@ export interface Chocolate {
   moodTags: string[];
   sceneTags: string[];
   pairingTags: string[];
+  /** @nullable */
+  shape?: string | null;
+  /** @nullable */
+  ingredients?: string | null;
+  /** @nullable */
+  salesChannel?: string | null;
+  /** @nullable */
+  method?: string | null;
+  certifications: string[];
 }
 
 export interface CompareRequest {
@@ -122,6 +131,43 @@ export interface DiagnosisResponse {
   recommendedChocolates: Chocolate[];
   traits: string[];
   advice: string;
+}
+
+export interface ChocolateReview {
+  id: number;
+  chocolateId: number;
+  rating: number;
+  meltSpeed: number;
+  sweetnessWeight: number;
+  temperatureChange: number;
+  moistureLevel: number;
+  textures: string[];
+  /** @nullable */
+  acidType?: string | null;
+  /** @nullable */
+  bitterType?: string | null;
+  /** @nullable */
+  sweetType?: string | null;
+  /** @nullable */
+  comment?: string | null;
+  createdAt: string;
+}
+
+export interface CreateChocolateReviewBody {
+  rating: number;
+  meltSpeed: number;
+  sweetnessWeight: number;
+  temperatureChange: number;
+  moistureLevel: number;
+  textures: string[];
+  /** @nullable */
+  acidType?: string | null;
+  /** @nullable */
+  bitterType?: string | null;
+  /** @nullable */
+  sweetType?: string | null;
+  /** @nullable */
+  comment?: string | null;
 }
 
 export type ListChocolatesParams = {

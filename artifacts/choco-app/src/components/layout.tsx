@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Heart, Search, Sparkles, BookOpen } from "lucide-react";
+import { Heart, Library, Sparkles, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface LayoutProps {
@@ -12,7 +12,7 @@ export function Layout({ children }: LayoutProps) {
 
   const navItems = [
     { href: "/", icon: Sparkles, label: "おすすめ" },
-    { href: "/search", icon: Search, label: "探す・比較" },
+    { href: "/search", icon: Library, label: "図鑑" },
     { href: "/collection", icon: Heart, label: "マイリスト" },
     { href: "/diagnosis", icon: BookOpen, label: "診断" },
   ];

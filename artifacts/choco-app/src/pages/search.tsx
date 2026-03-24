@@ -28,8 +28,8 @@ export default function SearchPage() {
     <div className="space-y-8 pb-20">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="font-serif text-3xl font-bold text-foreground">探す・比較</h1>
-          <p className="text-muted-foreground mt-1">気になるチョコレートを見つけて比較しましょう</p>
+          <h1 className="font-serif text-3xl font-bold text-foreground">チョコレート図鑑</h1>
+          <p className="text-muted-foreground mt-1">チョコレートの世界を探索しましょう</p>
         </div>
       </div>
 

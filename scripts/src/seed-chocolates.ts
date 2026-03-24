@@ -16,6 +16,11 @@ const chocolates = [
     moodTags: ["集中", "ビター", "リラックス", "朝", "元気"],
     sceneTags: ["仕事", "読書", "一人"],
     pairingTags: ["コーヒー", "ウイスキー", "お茶"],
+    shape: "タブレット（板状）",
+    ingredients: "カカオマス、砂糖、ココアバター、乳化剤",
+    salesChannel: "コンビニ・スーパー・ドラッグストア",
+    method: "独自焙煎 — ガーナ産カカオ豆100%",
+    certifications: [],
   },
   {
     name: "ミルクチョコレート",
@@ -31,6 +36,11 @@ const chocolates = [
     moodTags: ["ご褒美", "贅沢", "ロマンティック", "お祝い", "特別"],
     sceneTags: ["デート", "ギフト", "お土産"],
     pairingTags: ["紅茶", "お茶", "牛乳", "シャンパン"],
+    shape: "プラリネ（一粒）",
+    ingredients: "砂糖、ココアバター、全粉乳、カカオマス、バニラ",
+    salesChannel: "百貨店・直営店・EC",
+    method: "ベルギー伝統製法 — コンチング72時間",
+    certifications: ["UTZ認証"],
   },
   {
     name: "抹茶トリュフ",
@@ -46,6 +56,11 @@ const chocolates = [
     moodTags: ["癒し", "リラックス", "特別", "ご褒美"],
     sceneTags: ["お土産", "ギフト", "一人"],
     pairingTags: ["お茶", "紅茶", "牛乳"],
+    shape: "トリュフ（球状）",
+    ingredients: "ホワイトチョコレート、生クリーム、宇治抹茶、ココアパウダー",
+    salesChannel: "直営店・空港・EC",
+    method: "北海道産生クリーム使用 — 手作り仕上げ",
+    certifications: [],
   },
   {
     name: "カカオ85% エクストラビター",
@@ -61,6 +76,11 @@ const chocolates = [
     moodTags: ["集中", "ビター", "元気", "エナジー", "朝"],
     sceneTags: ["仕事", "読書", "集中"],
     pairingTags: ["コーヒー", "ウイスキー", "赤ワイン"],
+    shape: "タブレット（板状）",
+    ingredients: "カカオマス、ココアバター、砂糖",
+    salesChannel: "百貨店・輸入食品店・EC",
+    method: "コンチング製法 — スイス発祥の長時間練り上げ",
+    certifications: ["レインフォレスト・アライアンス認証"],
   },
   {
     name: "ストロベリーボンボン",
@@ -76,6 +96,11 @@ const chocolates = [
     moodTags: ["スイート", "ロマンティック", "お祝い", "癒し"],
     sceneTags: ["デート", "パーティー", "ギフト"],
     pairingTags: ["シャンパン", "牛乳", "紅茶"],
+    shape: "ボンボン（一粒）",
+    ingredients: "ホワイトチョコレート、フリーズドライいちご、砂糖",
+    salesChannel: "百貨店・直営店・EC",
+    method: "自社工場一貫製造",
+    certifications: [],
   },
   {
     name: "生チョコレート オーレ",
@@ -91,6 +116,11 @@ const chocolates = [
     moodTags: ["癒し", "リラックス", "ご褒美", "贅沢", "夜"],
     sceneTags: ["一人", "ギフト", "お土産"],
     pairingTags: ["コーヒー", "紅茶", "牛乳", "ウイスキー"],
+    shape: "キューブ（生チョコ）",
+    ingredients: "チョコレート、生クリーム、洋酒、ココアパウダー",
+    salesChannel: "直営店・空港・EC",
+    method: "北海道産生クリーム使用 — 要冷蔵",
+    certifications: [],
   },
   {
     name: "カカオ99% チョコレート",
@@ -106,6 +136,11 @@ const chocolates = [
     moodTags: ["集中", "ビター", "冒険", "朝", "元気"],
     sceneTags: ["仕事", "集中", "一人"],
     pairingTags: ["コーヒー", "ウイスキー"],
+    shape: "タブレット（板状）",
+    ingredients: "カカオマス、ココアバター",
+    salesChannel: "コンビニ・スーパー・ドラッグストア",
+    method: "独自焙煎 — カカオ99%",
+    certifications: [],
   },
   {
     name: "マカダミアナッツチョコレート",
@@ -121,6 +156,11 @@ const chocolates = [
     moodTags: ["ご褒美", "贅沢", "元気", "エナジー"],
     sceneTags: ["お土産", "ギフト", "パーティー"],
     pairingTags: ["コーヒー", "紅茶", "赤ワイン"],
+    shape: "プラリネ（一粒）",
+    ingredients: "ミルクチョコレート、マカダミアナッツ、砂糖、ココアバター",
+    salesChannel: "百貨店・直営店・EC",
+    method: "ベルギー伝統製法",
+    certifications: ["UTZ認証"],
   },
   {
     name: "タンザニア シングルオリジン",
@@ -136,6 +176,11 @@ const chocolates = [
     moodTags: ["冒険", "シングルオリジン", "特別"],
     sceneTags: ["一人", "読書", "デート"],
     pairingTags: ["赤ワイン", "ウイスキー", "コーヒー"],
+    shape: "タブレット（板状）",
+    ingredients: "カカオマス、砂糖、ココアバター、バニラ",
+    salesChannel: "EC・高級食料品店・百貨店",
+    method: "シングルオリジン — 産地単一カカオ",
+    certifications: ["フェアトレード認証"],
   },
   {
     name: "ホワイトチョコレート バー",
@@ -151,6 +196,11 @@ const chocolates = [
     moodTags: ["スイート", "癒し", "朝"],
     sceneTags: ["パーティー", "シェア", "デート"],
     pairingTags: ["牛乳", "紅茶", "シャンパン"],
+    shape: "タブレット（板状）",
+    ingredients: "砂糖、ココアバター、全粉乳、バニラ",
+    salesChannel: "百貨店・輸入食品店・EC",
+    method: "コンチング製法",
+    certifications: [],
   },
   {
     name: "プラリネ アソート",
@@ -166,6 +216,11 @@ const chocolates = [
     moodTags: ["ご褒美", "贅沢", "ロマンティック", "特別", "お祝い"],
     sceneTags: ["デート", "ギフト", "お土産"],
     pairingTags: ["シャンパン", "赤ワイン", "コーヒー", "紅茶"],
+    shape: "プラリネ（アソート）",
+    ingredients: "カカオマス、ヘーゼルナッツ、砂糖、ココアバター、生クリーム",
+    salesChannel: "直営店・百貨店・EC",
+    method: "Bean to Bar — 生産地から一貫製造",
+    certifications: ["産地直接契約"],
   },
   {
     name: "塩キャラメルチョコレート",
@@ -181,6 +236,11 @@ const chocolates = [
     moodTags: ["ご褒美", "贅沢", "ユニーク", "スパイス", "冒険"],
     sceneTags: ["デート", "一人", "読書"],
     pairingTags: ["ウイスキー", "コーヒー", "赤ワイン"],
+    shape: "ボンボン（一粒）",
+    ingredients: "ダークチョコレート、キャラメル、バター、ゲランドの塩",
+    salesChannel: "直営店・百貨店",
+    method: "フランス伝統製法 — 素材の個性重視",
+    certifications: [],
   },
   {
     name: "オレンジピール チョコレート",
@@ -196,6 +256,11 @@ const chocolates = [
     moodTags: ["元気", "エナジー", "リラックス", "朝"],
     sceneTags: ["仕事", "読書", "パーティー"],
     pairingTags: ["紅茶", "赤ワイン", "シャンパン"],
+    shape: "スティック",
+    ingredients: "ダークチョコレート、オレンジピール、砂糖",
+    salesChannel: "EC・高級食料品店",
+    method: "プロフェッショナル品質",
+    certifications: [],
   },
   {
     name: "カカオニブ チョコレート",
@@ -211,6 +276,11 @@ const chocolates = [
     moodTags: ["冒険", "シングルオリジン", "集中"],
     sceneTags: ["一人", "読書", "集中"],
     pairingTags: ["コーヒー", "ウイスキー"],
+    shape: "タブレット（板状）",
+    ingredients: "カカオマス、カカオニブ、砂糖",
+    salesChannel: "直営店・EC",
+    method: "Bean to Bar — 生産地から一貫製造",
+    certifications: ["オーガニック栽培", "産地直接契約"],
   },
   {
     name: "ラズベリー ガナッシュ",
@@ -226,6 +296,11 @@ const chocolates = [
     moodTags: ["ロマンティック", "特別", "癒し", "お祝い"],
     sceneTags: ["デート", "ギフト", "一人"],
     pairingTags: ["シャンパン", "赤ワイン", "紅茶"],
+    shape: "ガナッシュ（生チョコ）",
+    ingredients: "チョコレート、生クリーム、ラズベリーピューレ、ココアバター",
+    salesChannel: "直営店・EC",
+    method: "アロマ生チョコレート製法 — 香り重視",
+    certifications: [],
   },
   {
     name: "ジャンドゥーヤ",
@@ -241,6 +316,11 @@ const chocolates = [
     moodTags: ["クラシック", "定番", "癒し", "夜"],
     sceneTags: ["お土産", "パーティー", "シェア"],
     pairingTags: ["コーヒー", "牛乳", "お茶"],
+    shape: "三角形（ジャンドゥーヤ）",
+    ingredients: "ヘーゼルナッツ、砂糖、カカオマス、ココアバター",
+    salesChannel: "輸入食品店・百貨店・EC",
+    method: "イタリア伝統製法 — 200年の歴史",
+    certifications: [],
   },
   {
     name: "アールグレイ チョコレート",
@@ -256,6 +336,11 @@ const chocolates = [
     moodTags: ["リラックス", "癒し", "特別", "夜"],
     sceneTags: ["読書", "一人", "デート"],
     pairingTags: ["紅茶", "お茶", "牛乳"],
+    shape: "プラリネ（一粒）",
+    ingredients: "ダークチョコレート、ガナッシュ、アールグレイ茶葉、ベルガモットオイル",
+    salesChannel: "直営店・百貨店",
+    method: "Bean to Bar — 生産地から一貫製造",
+    certifications: ["産地直接契約"],
   },
   {
     name: "カカオ54% ガーナチョコ",
@@ -271,6 +356,11 @@ const chocolates = [
     moodTags: ["クラシック", "定番", "スイート", "朝", "元気"],
     sceneTags: ["仕事", "パーティー", "シェア"],
     pairingTags: ["牛乳", "コーヒー", "お茶"],
+    shape: "タブレット（板状）",
+    ingredients: "砂糖、カカオマス、全粉乳、ココアバター、植物油脂",
+    salesChannel: "コンビニ・スーパー・ドラッグストア",
+    method: "ガーナ産カカオ100%",
+    certifications: [],
   },
   {
     name: "ペルー カカオ65%",
@@ -286,6 +376,11 @@ const chocolates = [
     moodTags: ["冒険", "シングルオリジン", "リラックス", "夜"],
     sceneTags: ["一人", "読書"],
     pairingTags: ["赤ワイン", "ウイスキー", "コーヒー"],
+    shape: "タブレット（板状）",
+    ingredients: "カカオマス、砂糖",
+    salesChannel: "直営店・EC",
+    method: "Bean to Bar — 生産地から一貫製造",
+    certifications: ["オーガニック栽培", "フェアトレード認証", "産地直接契約"],
   },
   {
     name: "ヘーゼルナッツ プラリネバー",
@@ -301,13 +396,18 @@ const chocolates = [
     moodTags: ["元気", "エナジー", "スイート", "朝"],
     sceneTags: ["仕事", "パーティー", "シェア"],
     pairingTags: ["コーヒー", "牛乳", "お茶"],
+    shape: "バー（板状）",
+    ingredients: "ミルクチョコレート、ヘーゼルナッツ、砂糖、ココアバター",
+    salesChannel: "百貨店・輸入食品店・EC",
+    method: "コンチング製法",
+    certifications: ["レインフォレスト・アライアンス認証"],
   },
 ];
 
 async function seed() {
   await db.delete(chocolatesTable);
   await db.insert(chocolatesTable).values(chocolates);
-  console.log(`Seeded ${chocolates.length} chocolates with pairing tags.`);
+  console.log(`Seeded ${chocolates.length} chocolates with full details.`);
   process.exit(0);
 }
 
