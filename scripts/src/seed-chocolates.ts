@@ -1,4 +1,5 @@
 import { db, chocolatesTable } from "@workspace/db";
+import { sql } from "drizzle-orm";
 
 const chocolates = [
   {
@@ -12,8 +13,9 @@ const chocolates = [
     brandStory: "明治は1916年創業の日本を代表する菓子メーカー。チョコレートの品質にこだわり、カカオの調達から製造まで一貫管理しています。",
     imageUrl: null,
     price: "¥250",
-    moodTags: ["集中", "ビター", "リラックス"],
+    moodTags: ["集中", "ビター", "リラックス", "朝", "元気"],
     sceneTags: ["仕事", "読書", "一人"],
+    pairingTags: ["コーヒー", "ウイスキー", "お茶"],
   },
   {
     name: "ミルクチョコレート",
@@ -26,8 +28,9 @@ const chocolates = [
     brandStory: "ゴディバは1926年にベルギー・ブリュッセルで創業。ベルギーの伝統的なチョコレート製法を守りながら、世界中で愛される高級チョコレートブランドです。",
     imageUrl: null,
     price: "¥500",
-    moodTags: ["ご褒美", "贅沢", "ロマンティック"],
+    moodTags: ["ご褒美", "贅沢", "ロマンティック", "お祝い", "特別"],
     sceneTags: ["デート", "ギフト", "お土産"],
+    pairingTags: ["紅茶", "お茶", "牛乳", "シャンパン"],
   },
   {
     name: "抹茶トリュフ",
@@ -40,8 +43,9 @@ const chocolates = [
     brandStory: "ロイズは1983年に北海道で創業。北海道の新鮮な素材を活かしたチョコレートづくりで知られ、生チョコレートの先駆者として広く親しまれています。",
     imageUrl: null,
     price: "¥800",
-    moodTags: ["癒し", "リラックス", "特別"],
+    moodTags: ["癒し", "リラックス", "特別", "ご褒美"],
     sceneTags: ["お土産", "ギフト", "一人"],
+    pairingTags: ["お茶", "紅茶", "牛乳"],
   },
   {
     name: "カカオ85% エクストラビター",
@@ -54,8 +58,9 @@ const chocolates = [
     brandStory: "リンツは1845年にスイスで創業。世界で初めてコンチング（長時間練り上げ）製法を開発し、なめらかなチョコレートの歴史を変えたブランドです。",
     imageUrl: null,
     price: "¥350",
-    moodTags: ["集中", "ビター", "元気", "エナジー"],
+    moodTags: ["集中", "ビター", "元気", "エナジー", "朝"],
     sceneTags: ["仕事", "読書", "集中"],
+    pairingTags: ["コーヒー", "ウイスキー", "赤ワイン"],
   },
   {
     name: "ストロベリーボンボン",
@@ -68,8 +73,9 @@ const chocolates = [
     brandStory: "メリーチョコレートは1950年創業の日本のチョコレートメーカー。バレンタインデーにチョコレートを贈る文化を日本に根付かせた先駆者です。",
     imageUrl: null,
     price: "¥600",
-    moodTags: ["甘い", "スイート", "ロマンティック"],
+    moodTags: ["スイート", "ロマンティック", "お祝い", "癒し"],
     sceneTags: ["デート", "パーティー", "ギフト"],
+    pairingTags: ["シャンパン", "牛乳", "紅茶"],
   },
   {
     name: "生チョコレート オーレ",
@@ -82,8 +88,9 @@ const chocolates = [
     brandStory: "ロイズは1983年に北海道で創業。北海道の新鮮な素材を活かしたチョコレートづくりで知られ、生チョコレートの先駆者として広く親しまれています。",
     imageUrl: null,
     price: "¥780",
-    moodTags: ["癒し", "リラックス", "ご褒美", "贅沢"],
+    moodTags: ["癒し", "リラックス", "ご褒美", "贅沢", "夜"],
     sceneTags: ["一人", "ギフト", "お土産"],
+    pairingTags: ["コーヒー", "紅茶", "牛乳", "ウイスキー"],
   },
   {
     name: "カカオ99% チョコレート",
@@ -96,8 +103,9 @@ const chocolates = [
     brandStory: "明治は1916年創業の日本を代表する菓子メーカー。チョコレートの品質にこだわり、カカオの調達から製造まで一貫管理しています。",
     imageUrl: null,
     price: "¥300",
-    moodTags: ["集中", "ビター", "冒険"],
+    moodTags: ["集中", "ビター", "冒険", "朝", "元気"],
     sceneTags: ["仕事", "集中", "一人"],
+    pairingTags: ["コーヒー", "ウイスキー"],
   },
   {
     name: "マカダミアナッツチョコレート",
@@ -112,6 +120,7 @@ const chocolates = [
     price: "¥700",
     moodTags: ["ご褒美", "贅沢", "元気", "エナジー"],
     sceneTags: ["お土産", "ギフト", "パーティー"],
+    pairingTags: ["コーヒー", "紅茶", "赤ワイン"],
   },
   {
     name: "タンザニア シングルオリジン",
@@ -126,6 +135,7 @@ const chocolates = [
     price: "¥1,200",
     moodTags: ["冒険", "シングルオリジン", "特別"],
     sceneTags: ["一人", "読書", "デート"],
+    pairingTags: ["赤ワイン", "ウイスキー", "コーヒー"],
   },
   {
     name: "ホワイトチョコレート バー",
@@ -138,8 +148,9 @@ const chocolates = [
     brandStory: "リンツは1845年にスイスで創業。世界で初めてコンチング（長時間練り上げ）製法を開発し、なめらかなチョコレートの歴史を変えたブランドです。",
     imageUrl: null,
     price: "¥400",
-    moodTags: ["甘い", "スイート", "癒し"],
+    moodTags: ["スイート", "癒し", "朝"],
     sceneTags: ["パーティー", "シェア", "デート"],
+    pairingTags: ["牛乳", "紅茶", "シャンパン"],
   },
   {
     name: "プラリネ アソート",
@@ -152,8 +163,9 @@ const chocolates = [
     brandStory: "ピエール・マルコリーニは、ベルギーを代表するショコラティエ。カカオ豆の選定から焙煎、仕上げまで全て自社で行う数少ないショコラティエです。",
     imageUrl: null,
     price: "¥2,500",
-    moodTags: ["ご褒美", "贅沢", "ロマンティック", "特別"],
+    moodTags: ["ご褒美", "贅沢", "ロマンティック", "特別", "お祝い"],
     sceneTags: ["デート", "ギフト", "お土産"],
+    pairingTags: ["シャンパン", "赤ワイン", "コーヒー", "紅茶"],
   },
   {
     name: "塩キャラメルチョコレート",
@@ -166,8 +178,9 @@ const chocolates = [
     brandStory: "ジャン＝ポール・エヴァンはフランスの伝説的なショコラティエ。カカオを「果物」として捉え、素材の個性を最大限に引き出すチョコレート作りを追求しています。",
     imageUrl: null,
     price: "¥1,800",
-    moodTags: ["ご褒美", "贅沢", "ユニーク", "スパイス"],
+    moodTags: ["ご褒美", "贅沢", "ユニーク", "スパイス", "冒険"],
     sceneTags: ["デート", "一人", "読書"],
+    pairingTags: ["ウイスキー", "コーヒー", "赤ワイン"],
   },
   {
     name: "オレンジピール チョコレート",
@@ -180,8 +193,9 @@ const chocolates = [
     brandStory: "ヴァローナは1922年にフランスで創業。世界のトップパティシエから絶大な信頼を得るプロフェッショナル向けチョコレートメーカーです。",
     imageUrl: null,
     price: "¥900",
-    moodTags: ["元気", "エナジー", "リラックス"],
+    moodTags: ["元気", "エナジー", "リラックス", "朝"],
     sceneTags: ["仕事", "読書", "パーティー"],
+    pairingTags: ["紅茶", "赤ワイン", "シャンパン"],
   },
   {
     name: "カカオニブ チョコレート",
@@ -196,6 +210,7 @@ const chocolates = [
     price: "¥1,500",
     moodTags: ["冒険", "シングルオリジン", "集中"],
     sceneTags: ["一人", "読書", "集中"],
+    pairingTags: ["コーヒー", "ウイスキー"],
   },
   {
     name: "ラズベリー ガナッシュ",
@@ -208,8 +223,9 @@ const chocolates = [
     brandStory: "メゾンカカオは鎌倉発のアロマ生チョコレート専門店。新鮮なフルーツとカカオの「香り」にこだわり、五感で楽しめるチョコレートを提供しています。",
     imageUrl: null,
     price: "¥1,200",
-    moodTags: ["ロマンティック", "特別", "癒し"],
+    moodTags: ["ロマンティック", "特別", "癒し", "お祝い"],
     sceneTags: ["デート", "ギフト", "一人"],
+    pairingTags: ["シャンパン", "赤ワイン", "紅茶"],
   },
   {
     name: "ジャンドゥーヤ",
@@ -222,8 +238,9 @@ const chocolates = [
     brandStory: "カファレルは1826年にイタリア・トリノで創業。ジャンドゥーヤの発明者として知られ、200年近い歴史を持つ老舗チョコレートブランドです。",
     imageUrl: null,
     price: "¥650",
-    moodTags: ["クラシック", "定番", "癒し"],
+    moodTags: ["クラシック", "定番", "癒し", "夜"],
     sceneTags: ["お土産", "パーティー", "シェア"],
+    pairingTags: ["コーヒー", "牛乳", "お茶"],
   },
   {
     name: "アールグレイ チョコレート",
@@ -236,8 +253,9 @@ const chocolates = [
     brandStory: "ピエール・マルコリーニは、ベルギーを代表するショコラティエ。カカオ豆の選定から焙煎、仕上げまで全て自社で行う数少ないショコラティエです。",
     imageUrl: null,
     price: "¥800",
-    moodTags: ["リラックス", "癒し", "特別"],
+    moodTags: ["リラックス", "癒し", "特別", "夜"],
     sceneTags: ["読書", "一人", "デート"],
+    pairingTags: ["紅茶", "お茶", "牛乳"],
   },
   {
     name: "カカオ54% ガーナチョコ",
@@ -250,8 +268,9 @@ const chocolates = [
     brandStory: "ロッテは1948年創業。「ガーナチョコレート」は1964年の発売以来、日本のチョコレートの定番として親しまれています。",
     imageUrl: null,
     price: "¥200",
-    moodTags: ["クラシック", "定番", "甘い", "スイート"],
+    moodTags: ["クラシック", "定番", "スイート", "朝", "元気"],
     sceneTags: ["仕事", "パーティー", "シェア"],
+    pairingTags: ["牛乳", "コーヒー", "お茶"],
   },
   {
     name: "ペルー カカオ65%",
@@ -264,8 +283,9 @@ const chocolates = [
     brandStory: "ダンデライオンチョコレートはサンフランシスコ発のBean to Barチョコレートメーカー。カカオ豆の選定から板チョコになるまで全工程を自社で行っています。",
     imageUrl: null,
     price: "¥1,400",
-    moodTags: ["冒険", "シングルオリジン", "リラックス"],
+    moodTags: ["冒険", "シングルオリジン", "リラックス", "夜"],
     sceneTags: ["一人", "読書"],
+    pairingTags: ["赤ワイン", "ウイスキー", "コーヒー"],
   },
   {
     name: "ヘーゼルナッツ プラリネバー",
@@ -278,20 +298,16 @@ const chocolates = [
     brandStory: "リンツは1845年にスイスで創業。世界で初めてコンチング（長時間練り上げ）製法を開発し、なめらかなチョコレートの歴史を変えたブランドです。",
     imageUrl: null,
     price: "¥450",
-    moodTags: ["元気", "エナジー", "甘い", "スイート"],
+    moodTags: ["元気", "エナジー", "スイート", "朝"],
     sceneTags: ["仕事", "パーティー", "シェア"],
+    pairingTags: ["コーヒー", "牛乳", "お茶"],
   },
 ];
 
 async function seed() {
-  const existing = await db.select({ id: chocolatesTable.id }).from(chocolatesTable).limit(1);
-  if (existing.length > 0) {
-    console.log("Chocolates already seeded, skipping.");
-    process.exit(0);
-  }
-
+  await db.delete(chocolatesTable);
   await db.insert(chocolatesTable).values(chocolates);
-  console.log(`Seeded ${chocolates.length} chocolates.`);
+  console.log(`Seeded ${chocolates.length} chocolates with pairing tags.`);
   process.exit(0);
 }
 

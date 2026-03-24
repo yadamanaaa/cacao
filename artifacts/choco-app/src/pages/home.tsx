@@ -5,22 +5,50 @@ import { Button } from "@/components/ui/button";
 import { ChocolateCard } from "@/components/chocolate-card";
 import { useGetRecommendations } from "@workspace/api-client-react";
 
-const MOODS = ["リラックスしたい", "元気を出したい", "集中したい", "ご褒美", "ロマンティック", "甘いものが食べたい"];
-const SCENES = ["仕事中", "デート", "お土産", "パーティー", "一人の時間", "読書タイム"];
+const MOOD_CARDS = [
+  { label: "ゆっくりしたい", sub: "夜の自分時間", icon: "🌙" },
+  { label: "集中したい", sub: "仕事・勉強中", icon: "☕" },
+  { label: "祝いたい", sub: "誰かと特別な日", icon: "✨" },
+  { label: "贈り物", sub: "大切な人へ", icon: "🎁" },
+  { label: "疲れた", sub: "仕事後のご褒美", icon: "🌿" },
+  { label: "冒険したい", sub: "新しい味へ", icon: "🗺️" },
+  { label: "朝の一口", sub: "一日の始まりに", icon: "🌅" },
+  { label: "自分へご褒美", sub: "特別なひとりの時間", icon: "💝" },
+];
+
+const PAIRINGS = [
+  { label: "コーヒー", icon: "☕" },
+  { label: "ウイスキー", icon: "🥃" },
+  { label: "赤ワイン", icon: "🍷" },
+  { label: "お茶・紅茶", icon: "🍵" },
+  { label: "牛乳", icon: "🥛" },
+  { label: "シャンパン", icon: "🥂" },
+  { label: "なし（そのまま）", icon: "🍫" },
+];
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<"mood" | "scene">("mood");
-  const [selection, setSelection] = useState<string | null>(null);
+  const [selectedMood, setSelectedMood] = useState<string | null>(null);
+  const [selectedPairing, setSelectedPairing] = useState<string | null>(null);
   const [freeText, setFreeText] = useState("");
+  const [showResults, setShowResults] = useState(false);
 
   const recommendMutation = useGetRecommendations();
 
-  const handleRecommend = (value: string, type: "mood" | "scene") => {
-    setSelection(value);
+  const handleMoodSelect = (mood: string) => {
+    setSelectedMood(mood === selectedMood ? null : mood);
+  };
+
+  const handlePairingSelect = (pairing: string) => {
+    setSelectedPairing(pairing === selectedPairing ? null : pairing);
+  };
+
+  const handleRecommend = () => {
+    if (!selectedMood && !selectedPairing) return;
+    setShowResults(true);
     recommendMutation.mutate({
       data: {
-        mood: type === "mood" ? value : undefined,
-        scene: type === "scene" ? value : undefined,
+        mood: selectedMood || undefined,
+        pairing: selectedPairing || undefined,
       }
     });
   };
@@ -28,21 +56,22 @@ export default function Home() {
   const handleFreeTextRecommend = (e: React.FormEvent) => {
     e.preventDefault();
     if (!freeText.trim()) return;
-    setSelection(`"${freeText}" の気分`);
+    setShowResults(true);
     recommendMutation.mutate({
       data: { freeText }
     });
   };
 
   const reset = () => {
-    setSelection(null);
+    setSelectedMood(null);
+    setSelectedPairing(null);
     setFreeText("");
+    setShowResults(false);
     recommendMutation.reset();
   };
 
   return (
     <div className="space-y-12">
-      {/* Hero Section */}
       <section className="relative rounded-3xl overflow-hidden shadow-2xl bg-primary">
         <div className="absolute inset-0">
           <img 
@@ -64,49 +93,86 @@ export default function Home() {
       </section>
 
       <AnimatePresence mode="wait">
-        {!selection ? (
+        {!showResults ? (
           <motion.section 
             key="selection"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="max-w-3xl mx-auto space-y-8"
+            className="max-w-4xl mx-auto space-y-12"
           >
-            <div className="flex justify-center p-1 bg-muted/50 rounded-2xl mx-auto max-w-sm">
-              <button
-                onClick={() => setActiveTab("mood")}
-                className={`flex-1 py-3 px-4 rounded-xl text-sm font-bold transition-all ${
-                  activeTab === "mood" ? "bg-background shadow-md text-primary" : "text-muted-foreground"
-                }`}
-              >
-                今の気分は？
-              </button>
-              <button
-                onClick={() => setActiveTab("scene")}
-                className={`flex-1 py-3 px-4 rounded-xl text-sm font-bold transition-all ${
-                  activeTab === "scene" ? "bg-background shadow-md text-primary" : "text-muted-foreground"
-                }`}
-              >
-                シーンから選ぶ
-              </button>
+            <div>
+              <h2 className="font-serif text-xl md:text-2xl font-bold text-center mb-2">どんな気分？</h2>
+              <p className="text-center text-muted-foreground text-sm mb-6">今の気分やシーンに合ったチョコレートをご提案します</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4">
+                {MOOD_CARDS.map((item) => (
+                  <button
+                    key={item.label}
+                    onClick={() => handleMoodSelect(item.label)}
+                    className={`relative flex flex-col items-center gap-2 p-5 md:p-6 rounded-2xl border-2 transition-all duration-200 hover:shadow-md ${
+                      selectedMood === item.label
+                        ? "border-primary bg-primary/5 shadow-md"
+                        : "border-border bg-card hover:border-primary/30"
+                    }`}
+                  >
+                    <span className="text-3xl md:text-4xl">{item.icon}</span>
+                    <span className="font-bold text-sm md:text-base text-foreground">{item.label}</span>
+                    <span className="text-xs text-muted-foreground">{item.sub}</span>
+                    {selectedMood === item.label && (
+                      <motion.div
+                        layoutId="mood-check"
+                        className="absolute top-2 right-2 w-5 h-5 bg-primary rounded-full flex items-center justify-center"
+                      >
+                        <svg className="w-3 h-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      </motion.div>
+                    )}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
-              {(activeTab === "mood" ? MOODS : SCENES).map((item) => (
+            <div className="border-t border-border pt-10">
+              <p className="text-xs tracking-[0.3em] text-center text-muted-foreground mb-2 uppercase">Pairing</p>
+              <h2 className="font-serif text-xl md:text-2xl font-bold text-center mb-6">合わせる飲み物は？</h2>
+              <div className="flex flex-wrap justify-center gap-3">
+                {PAIRINGS.map((item) => (
+                  <button
+                    key={item.label}
+                    onClick={() => handlePairingSelect(item.label)}
+                    className={`flex items-center gap-2 px-5 py-3 rounded-full border-2 transition-all duration-200 hover:shadow-sm text-sm font-medium ${
+                      selectedPairing === item.label
+                        ? "border-primary bg-primary/5 text-primary"
+                        : "border-border bg-card text-foreground hover:border-primary/30"
+                    }`}
+                  >
+                    <span className="text-lg">{item.icon}</span>
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {(selectedMood || selectedPairing) && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex justify-center"
+              >
                 <Button
-                  key={item}
-                  variant="mood"
                   size="lg"
-                  className="h-auto py-6 flex flex-col gap-2"
-                  onClick={() => handleRecommend(item, activeTab)}
+                  className="px-10 py-6 rounded-2xl text-lg font-bold shadow-lg"
+                  onClick={handleRecommend}
                 >
-                  <span className="text-2xl">{activeTab === "mood" ? "✨" : "📍"}</span>
-                  <span>{item}</span>
+                  <Sparkles className="w-5 h-5 mr-2" />
+                  おすすめを見る
+                  <ArrowRight className="w-5 h-5 ml-2" />
                 </Button>
-              ))}
-            </div>
+              </motion.div>
+            )}
 
-            <div className="pt-8 border-t border-border">
+            <div className="border-t border-border pt-8">
               <h3 className="font-serif text-lg font-bold text-center mb-4">自由にリクエストする</h3>
               <form onSubmit={handleFreeTextRecommend} className="flex gap-2 max-w-lg mx-auto">
                 <input
@@ -129,9 +195,20 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             className="space-y-8"
           >
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between flex-wrap gap-4">
               <div>
-                <h2 className="font-serif text-2xl font-bold text-foreground">「{selection}」におすすめ</h2>
+                <h2 className="font-serif text-2xl font-bold text-foreground">
+                  {selectedMood && selectedPairing
+                    ? `「${selectedMood}」×「${selectedPairing}」`
+                    : selectedMood
+                    ? `「${selectedMood}」`
+                    : selectedPairing
+                    ? `「${selectedPairing}」と合う`
+                    : freeText
+                    ? `「${freeText}」`
+                    : ""}
+                  におすすめ
+                </h2>
                 <p className="text-muted-foreground mt-1">厳選したチョコレートをご用意しました。</p>
               </div>
               <Button variant="outline" size="sm" onClick={reset} className="rounded-full">

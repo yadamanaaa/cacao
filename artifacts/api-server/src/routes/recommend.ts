@@ -7,56 +7,68 @@ import {
 } from "@workspace/api-zod";
 
 const moodMap: Record<string, { tags: string[]; reason: string }> = {
-  "リラックスしたい": {
-    tags: ["リラックス", "癒し"],
-    reason: "リラックスしたい気分にぴったりな、穏やかで優しい味わいのチョコレートをお選びしました。カカオのアロマとまろやかな口どけが心を落ち着かせてくれます。",
-  },
-  "元気を出したい": {
-    tags: ["元気", "エナジー"],
-    reason: "元気を出したい時におすすめの、力強い味わいのチョコレートです。カカオの豊かな風味がエネルギーを与えてくれます。",
+  "ゆっくりしたい": {
+    tags: ["リラックス", "癒し", "夜"],
+    reason: "ゆっくりとした夜の時間にぴったりな、穏やかで優しい味わいのチョコレートをお選びしました。カカオのアロマとまろやかな口どけが心を落ち着かせてくれます。",
   },
   "集中したい": {
-    tags: ["集中", "ビター"],
+    tags: ["集中", "ビター", "仕事"],
     reason: "集中力を高めたい時に最適な、カカオ含有量の高いビターチョコレートをセレクトしました。テオブロミンが頭をスッキリさせます。",
   },
-  "ご褒美": {
-    tags: ["ご褒美", "贅沢"],
-    reason: "自分へのご褒美にふさわしい、贅沢で特別感のあるチョコレートをお選びしました。至福のひとときをお楽しみください。",
+  "祝いたい": {
+    tags: ["お祝い", "特別", "ロマンティック", "贅沢"],
+    reason: "大切な人と過ごす特別な日にふさわしい、華やかで洗練されたチョコレートをお選びしました。記念日を甘く彩ります。",
   },
-  "ロマンティック": {
-    tags: ["ロマンティック", "特別"],
-    reason: "ロマンティックな気分を高める、華やかで繊細な味わいのチョコレートです。大切な人との時間をさらに甘く彩ります。",
+  "贈り物": {
+    tags: ["ギフト", "お土産", "特別", "贅沢"],
+    reason: "大切な人への贈り物にぴったりな、見た目も味も喜ばれる上質なチョコレートです。感謝の気持ちを込めて贈りましょう。",
   },
-  "甘いものが食べたい": {
-    tags: ["スイート", "甘い"],
-    reason: "甘いもの欲を満たしてくれる、リッチで甘美なチョコレートをセレクトしました。心も体も満足する甘さです。",
+  "疲れた": {
+    tags: ["癒し", "ご褒美", "スイート", "元気"],
+    reason: "お疲れさまでした。疲れた体と心を癒してくれる、優しい甘さのチョコレートをセレクトしました。仕事後のご褒美にどうぞ。",
+  },
+  "冒険したい": {
+    tags: ["冒険", "シングルオリジン", "ユニーク", "スパイス"],
+    reason: "新しい味の冒険に出かけましょう！個性的で驚きのある味わいのチョコレートをお選びしました。まだ見ぬ美味しさとの出会いを。",
+  },
+  "朝の一口": {
+    tags: ["朝", "元気", "エナジー", "集中"],
+    reason: "一日の始まりにぴったりな、すっきりとした味わいのチョコレートです。朝のひと粒で気持ちの良いスタートを切りましょう。",
+  },
+  "自分へご褒美": {
+    tags: ["ご褒美", "贅沢", "特別", "一人"],
+    reason: "頑張った自分へのご褒美にふさわしい、特別感のあるチョコレートをお選びしました。至福のひとりの時間をお楽しみください。",
   },
 };
 
-const sceneMap: Record<string, { tags: string[]; reason: string }> = {
-  "仕事中": {
-    tags: ["仕事", "集中"],
-    reason: "仕事の合間にぴったりな、手軽に楽しめるチョコレートです。集中力を維持しながら小さな幸せを味わえます。",
+const pairingMap: Record<string, { tags: string[]; reason: string }> = {
+  "コーヒー": {
+    tags: ["コーヒー"],
+    reason: "コーヒーとの相性が抜群な、ビターでコクのあるチョコレートをセレクトしました。カカオとコーヒーの深い味わいが絶妙にマッチします。",
   },
-  "デート": {
-    tags: ["デート", "ロマンティック"],
-    reason: "デートシーンを彩る、洗練された味わいのチョコレートをセレクトしました。会話が弾む特別な一品です。",
+  "ウイスキー": {
+    tags: ["ウイスキー"],
+    reason: "ウイスキーと合わせたい、スモーキーで深みのあるチョコレートです。大人の贅沢な時間をお楽しみください。",
   },
-  "お土産": {
-    tags: ["お土産", "ギフト"],
-    reason: "お土産にぴったりな、見た目も味も喜ばれるチョコレートです。贈る相手の笑顔が思い浮かびます。",
+  "赤ワイン": {
+    tags: ["赤ワイン"],
+    reason: "赤ワインとのマリアージュを楽しめる、フルーティーでリッチなチョコレートをお選びしました。ワインの香りとカカオの余韻が重なります。",
   },
-  "パーティー": {
-    tags: ["パーティー", "シェア"],
-    reason: "パーティーで皆と楽しめる、華やかでシェアしやすいチョコレートをお選びしました。",
+  "お茶・紅茶": {
+    tags: ["お茶", "紅茶"],
+    reason: "お茶や紅茶との組み合わせに最適な、繊細で上品な味わいのチョコレートです。穏やかなティータイムにぴったりです。",
   },
-  "一人の時間": {
-    tags: ["一人", "癒し", "リラックス"],
-    reason: "一人の贅沢な時間にぴったりな、じっくり味わえるチョコレートです。自分だけの特別なひとときを。",
+  "牛乳": {
+    tags: ["牛乳", "ミルク"],
+    reason: "牛乳と一緒に楽しみたい、優しくて甘い味わいのチョコレートをセレクトしました。ミルクのまろやかさがチョコの味を引き立てます。",
   },
-  "読書タイム": {
-    tags: ["読書", "リラックス", "集中"],
-    reason: "読書のお供に最適な、邪魔にならない上品な味わいのチョコレートです。物語の世界に没頭しながら楽しめます。",
+  "シャンパン": {
+    tags: ["シャンパン"],
+    reason: "シャンパンとの華やかなマリアージュを楽しめるチョコレートです。特別な乾杯のお供にぴったりの一品。",
+  },
+  "なし（そのまま）": {
+    tags: [],
+    reason: "チョコレートそのものの味わいをじっくり楽しめる一品をお選びしました。素材の良さが際立つ逸品です。",
   },
 };
 
@@ -69,28 +81,31 @@ router.post("/recommend", async (req, res): Promise<void> => {
     return;
   }
 
-  let tags: string[] = [];
-  let reason = "あなたにぴったりのチョコレートをお選びしました。";
+  let moodTags: string[] = [];
+  let pairingTags: string[] = [];
+  let reasons: string[] = [];
 
   if (parsed.data.mood && moodMap[parsed.data.mood]) {
-    tags = [...tags, ...moodMap[parsed.data.mood].tags];
-    reason = moodMap[parsed.data.mood].reason;
+    moodTags = [...moodTags, ...moodMap[parsed.data.mood].tags];
+    reasons.push(moodMap[parsed.data.mood].reason);
   }
 
-  if (parsed.data.scene && sceneMap[parsed.data.scene]) {
-    tags = [...tags, ...sceneMap[parsed.data.scene].tags];
-    if (!parsed.data.mood) {
-      reason = sceneMap[parsed.data.scene].reason;
+  if (parsed.data.pairing && pairingMap[parsed.data.pairing]) {
+    pairingTags = [...pairingTags, ...pairingMap[parsed.data.pairing].tags];
+    if (reasons.length === 0) {
+      reasons.push(pairingMap[parsed.data.pairing].reason);
     }
   }
 
   let chocolates;
-  if (tags.length > 0) {
+  const reason = reasons.length > 0 ? reasons[0] : "あなたにぴったりのチョコレートをお選びしました。";
+
+  if (moodTags.length > 0 && pairingTags.length > 0) {
     chocolates = await db
       .select()
       .from(chocolatesTable)
       .where(
-        sql`${chocolatesTable.moodTags} && ARRAY[${sql.join(tags.map(t => sql`${t}`), sql`, `)}]::text[] OR ${chocolatesTable.sceneTags} && ARRAY[${sql.join(tags.map(t => sql`${t}`), sql`, `)}]::text[]`
+        sql`(${chocolatesTable.moodTags} && ARRAY[${sql.join(moodTags.map(t => sql`${t}`), sql`, `)}]::text[] OR ${chocolatesTable.sceneTags} && ARRAY[${sql.join(moodTags.map(t => sql`${t}`), sql`, `)}]::text[]) AND ${chocolatesTable.pairingTags} && ARRAY[${sql.join(pairingTags.map(t => sql`${t}`), sql`, `)}]::text[]`
       )
       .limit(6);
 
@@ -98,10 +113,27 @@ router.post("/recommend", async (req, res): Promise<void> => {
       chocolates = await db
         .select()
         .from(chocolatesTable)
-        .orderBy(sql`RANDOM()`)
+        .where(
+          sql`${chocolatesTable.moodTags} && ARRAY[${sql.join(moodTags.map(t => sql`${t}`), sql`, `)}]::text[] OR ${chocolatesTable.sceneTags} && ARRAY[${sql.join(moodTags.map(t => sql`${t}`), sql`, `)}]::text[]`
+        )
         .limit(6);
-      reason = "お好みに近いチョコレートをランダムにお選びしました。ぜひお試しください。";
     }
+  } else if (moodTags.length > 0) {
+    chocolates = await db
+      .select()
+      .from(chocolatesTable)
+      .where(
+        sql`${chocolatesTable.moodTags} && ARRAY[${sql.join(moodTags.map(t => sql`${t}`), sql`, `)}]::text[] OR ${chocolatesTable.sceneTags} && ARRAY[${sql.join(moodTags.map(t => sql`${t}`), sql`, `)}]::text[]`
+      )
+      .limit(6);
+  } else if (pairingTags.length > 0) {
+    chocolates = await db
+      .select()
+      .from(chocolatesTable)
+      .where(
+        sql`${chocolatesTable.pairingTags} && ARRAY[${sql.join(pairingTags.map(t => sql`${t}`), sql`, `)}]::text[]`
+      )
+      .limit(6);
   } else if (parsed.data.freeText) {
     const search = `%${parsed.data.freeText}%`;
     chocolates = await db
@@ -112,23 +144,40 @@ router.post("/recommend", async (req, res): Promise<void> => {
       )
       .limit(6);
 
-    if (chocolates.length === 0) {
+    const found = chocolates.length > 0;
+    if (!found) {
       chocolates = await db
         .select()
         .from(chocolatesTable)
         .orderBy(sql`RANDOM()`)
         .limit(6);
-      reason = `「${parsed.data.freeText}」に関連するチョコレートは見つかりませんでしたが、おすすめをお選びしました。`;
-    } else {
-      reason = `「${parsed.data.freeText}」に関連するおすすめチョコレートです。`;
     }
+
+    return res.json(GetRecommendationsResponse.parse({
+      chocolates,
+      reason: found
+        ? `「${parsed.data.freeText}」に関連するおすすめチョコレートです。`
+        : `「${parsed.data.freeText}」に関連するチョコレートは見つかりませんでしたが、おすすめをお選びしました。`,
+    }));
   } else {
     chocolates = await db
       .select()
       .from(chocolatesTable)
       .orderBy(sql`RANDOM()`)
       .limit(6);
-    reason = "今日のおすすめチョコレートをランダムにお選びしました。";
+
+    return res.json(GetRecommendationsResponse.parse({
+      chocolates,
+      reason: "今日のおすすめチョコレートをランダムにお選びしました。",
+    }));
+  }
+
+  if (!chocolates || chocolates.length === 0) {
+    chocolates = await db
+      .select()
+      .from(chocolatesTable)
+      .orderBy(sql`RANDOM()`)
+      .limit(6);
   }
 
   res.json(GetRecommendationsResponse.parse({ chocolates, reason }));

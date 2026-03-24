@@ -22,4 +22,5 @@ export interface Chocolate {
   price?: string | null;
   moodTags: string[];
   sceneTags: string[];
+  pairingTags: string[];
 }

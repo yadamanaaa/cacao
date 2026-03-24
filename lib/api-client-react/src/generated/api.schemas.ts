@@ -25,6 +25,7 @@ export interface Chocolate {
   price?: string | null;
   moodTags: string[];
   sceneTags: string[];
+  pairingTags: string[];
 }
 
 export interface CompareRequest {
@@ -34,6 +35,7 @@ export interface CompareRequest {
 export interface RecommendRequest {
   mood?: string;
   scene?: string;
+  pairing?: string;
   freeText?: string;
 }
 

@@ -9,5 +9,6 @@
 export interface RecommendRequest {
   mood?: string;
   scene?: string;
+  pairing?: string;
   freeText?: string;
 }

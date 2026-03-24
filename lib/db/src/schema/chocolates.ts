@@ -16,6 +16,7 @@ export const chocolatesTable = pgTable("chocolates", {
   price: text("price"),
   moodTags: text("mood_tags").array().notNull().default([]),
   sceneTags: text("scene_tags").array().notNull().default([]),
+  pairingTags: text("pairing_tags").array().notNull().default([]),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

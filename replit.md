@@ -47,14 +47,14 @@ A Japanese-language chocolate recommendation and collection app with 4 main page
 4. **チョコ診断 (/diagnosis)** - Personality & mood/condition diagnosis
 
 ### Database Tables
-- `chocolates` - Chocolate catalog (name, brand, category, origin, cacao%, flavor profile, mood/scene tags)
+- `chocolates` - Chocolate catalog (name, brand, category, origin, cacao%, flavor profile, mood/scene/pairing tags)
 - `chocolate_logs` - User's eaten/wishlist records with ratings and notes
 
 ### API Endpoints
 - `GET /api/chocolates` - List/search chocolates (params: q, category, origin, minCacao, maxCacao)
 - `GET /api/chocolates/:id` - Get chocolate detail
 - `POST /api/chocolates/compare` - Compare chocolates by IDs
-- `POST /api/recommend` - Get recommendations based on mood/scene/freeText
+- `POST /api/recommend` - Get recommendations based on mood/scene/pairing/freeText
 - `GET /api/chocolate-logs` - List user logs (param: type=eaten|wishlist)
 - `POST /api/chocolate-logs` - Create log entry
 - `PATCH /api/chocolate-logs/:id` - Update log entry
@@ -64,7 +64,7 @@ A Japanese-language chocolate recommendation and collection app with 4 main page
 - `GET /api/origins` - List origins
 
 ### Seed Data
-- 20 Japanese/international chocolates with mood/scene tags
+- 20 Japanese/international chocolates with mood/scene/pairing tags
 - Run seed: `pnpm --filter @workspace/scripts run seed-chocolates`
 
 ## TypeScript & Composite Projects

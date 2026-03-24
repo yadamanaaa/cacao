@@ -293,6 +293,10 @@ components:
           type: array
           items:
             type: string
+        pairingTags:
+          type: array
+          items:
+            type: string
       required:
         - id
         - name
@@ -305,6 +309,7 @@ components:
         - brandStory
         - moodTags
         - sceneTags
+        - pairingTags
     CompareRequest:
       type: object
       properties:
@@ -320,6 +325,8 @@ components:
         mood:
           type: string
         scene:
+          type: string
+        pairing:
           type: string
         freeText:
           type: string

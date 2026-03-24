@@ -39,6 +39,7 @@ export const ListChocolatesResponseItem = zod.object({
   price: zod.string().nullish(),
   moodTags: zod.array(zod.string()),
   sceneTags: zod.array(zod.string()),
+  pairingTags: zod.array(zod.string()),
 });
 export const ListChocolatesResponse = zod.array(ListChocolatesResponseItem);
 
@@ -63,6 +64,7 @@ export const GetChocolateResponse = zod.object({
   price: zod.string().nullish(),
   moodTags: zod.array(zod.string()),
   sceneTags: zod.array(zod.string()),
+  pairingTags: zod.array(zod.string()),
 });
 
 /**
@@ -86,6 +88,7 @@ export const CompareChocolatesResponseItem = zod.object({
   price: zod.string().nullish(),
   moodTags: zod.array(zod.string()),
   sceneTags: zod.array(zod.string()),
+  pairingTags: zod.array(zod.string()),
 });
 export const CompareChocolatesResponse = zod.array(
   CompareChocolatesResponseItem,
@@ -97,6 +100,7 @@ export const CompareChocolatesResponse = zod.array(
 export const GetRecommendationsBody = zod.object({
   mood: zod.string().optional(),
   scene: zod.string().optional(),
+  pairing: zod.string().optional(),
   freeText: zod.string().optional(),
 });
 
@@ -116,6 +120,7 @@ export const GetRecommendationsResponse = zod.object({
       price: zod.string().nullish(),
       moodTags: zod.array(zod.string()),
       sceneTags: zod.array(zod.string()),
+      pairingTags: zod.array(zod.string()),
     }),
   ),
   reason: zod.string(),
@@ -152,6 +157,7 @@ export const ListChocolateLogsResponseItem = zod.object({
     price: zod.string().nullish(),
     moodTags: zod.array(zod.string()),
     sceneTags: zod.array(zod.string()),
+    pairingTags: zod.array(zod.string()),
   }),
 });
 export const ListChocolateLogsResponse = zod.array(
@@ -209,6 +215,7 @@ export const UpdateChocolateLogResponse = zod.object({
     price: zod.string().nullish(),
     moodTags: zod.array(zod.string()),
     sceneTags: zod.array(zod.string()),
+    pairingTags: zod.array(zod.string()),
   }),
 });
 
@@ -244,6 +251,7 @@ export const GetDiagnosisResponse = zod.object({
       price: zod.string().nullish(),
       moodTags: zod.array(zod.string()),
       sceneTags: zod.array(zod.string()),
+      pairingTags: zod.array(zod.string()),
     }),
   ),
   traits: zod.array(zod.string()),
