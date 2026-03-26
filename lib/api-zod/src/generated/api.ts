@@ -23,6 +23,11 @@ export const ListChocolatesQueryParams = zod.object({
   origin: zod.coerce.string().optional().describe("Filter by origin country"),
   minCacao: zod.coerce.number().optional().describe("Minimum cacao percentage"),
   maxCacao: zod.coerce.number().optional().describe("Maximum cacao percentage"),
+  brand: zod.coerce.string().optional().describe("Filter by brand"),
+  sweetnessLevel: zod.coerce
+    .number()
+    .optional()
+    .describe("Filter by sweetness level (1-5)"),
 });
 
 export const ListChocolatesResponseItem = zod.object({
@@ -45,6 +50,8 @@ export const ListChocolatesResponseItem = zod.object({
   salesChannel: zod.string().nullish(),
   method: zod.string().nullish(),
   certifications: zod.array(zod.string()),
+  sweetnessLevel: zod.number().nullish(),
+  bitternessLevel: zod.number().nullish(),
 });
 export const ListChocolatesResponse = zod.array(ListChocolatesResponseItem);
 
@@ -75,6 +82,8 @@ export const GetChocolateResponse = zod.object({
   salesChannel: zod.string().nullish(),
   method: zod.string().nullish(),
   certifications: zod.array(zod.string()),
+  sweetnessLevel: zod.number().nullish(),
+  bitternessLevel: zod.number().nullish(),
 });
 
 /**
@@ -104,6 +113,8 @@ export const CompareChocolatesResponseItem = zod.object({
   salesChannel: zod.string().nullish(),
   method: zod.string().nullish(),
   certifications: zod.array(zod.string()),
+  sweetnessLevel: zod.number().nullish(),
+  bitternessLevel: zod.number().nullish(),
 });
 export const CompareChocolatesResponse = zod.array(
   CompareChocolatesResponseItem,
@@ -141,6 +152,8 @@ export const GetRecommendationsResponse = zod.object({
       salesChannel: zod.string().nullish(),
       method: zod.string().nullish(),
       certifications: zod.array(zod.string()),
+      sweetnessLevel: zod.number().nullish(),
+      bitternessLevel: zod.number().nullish(),
     }),
   ),
   reason: zod.string(),
@@ -162,6 +175,7 @@ export const ListChocolateLogsResponseItem = zod.object({
   type: zod.enum(["eaten", "wishlist"]),
   rating: zod.number().nullish(),
   note: zod.string().nullish(),
+  purchasePlace: zod.string().nullish(),
   createdAt: zod.date(),
   chocolate: zod.object({
     id: zod.number(),
@@ -183,6 +197,8 @@ export const ListChocolateLogsResponseItem = zod.object({
     salesChannel: zod.string().nullish(),
     method: zod.string().nullish(),
     certifications: zod.array(zod.string()),
+    sweetnessLevel: zod.number().nullish(),
+    bitternessLevel: zod.number().nullish(),
   }),
 });
 export const ListChocolateLogsResponse = zod.array(
@@ -197,6 +213,7 @@ export const CreateChocolateLogBody = zod.object({
   type: zod.enum(["eaten", "wishlist"]),
   rating: zod.number().nullish(),
   note: zod.string().nullish(),
+  purchasePlace: zod.string().nullish(),
 });
 
 /**
@@ -217,6 +234,7 @@ export const UpdateChocolateLogBody = zod.object({
   type: zod.enum(["eaten", "wishlist"]).optional(),
   rating: zod.number().nullish(),
   note: zod.string().nullish(),
+  purchasePlace: zod.string().nullish(),
 });
 
 export const UpdateChocolateLogResponse = zod.object({
@@ -225,6 +243,7 @@ export const UpdateChocolateLogResponse = zod.object({
   type: zod.enum(["eaten", "wishlist"]),
   rating: zod.number().nullish(),
   note: zod.string().nullish(),
+  purchasePlace: zod.string().nullish(),
   createdAt: zod.date(),
   chocolate: zod.object({
     id: zod.number(),
@@ -246,6 +265,8 @@ export const UpdateChocolateLogResponse = zod.object({
     salesChannel: zod.string().nullish(),
     method: zod.string().nullish(),
     certifications: zod.array(zod.string()),
+    sweetnessLevel: zod.number().nullish(),
+    bitternessLevel: zod.number().nullish(),
   }),
 });
 
@@ -287,6 +308,8 @@ export const GetDiagnosisResponse = zod.object({
       salesChannel: zod.string().nullish(),
       method: zod.string().nullish(),
       certifications: zod.array(zod.string()),
+      sweetnessLevel: zod.number().nullish(),
+      bitternessLevel: zod.number().nullish(),
     }),
   ),
   traits: zod.array(zod.string()),
@@ -344,6 +367,12 @@ export const CreateChocolateReviewBody = zod.object({
  */
 export const ListCategoriesResponseItem = zod.string();
 export const ListCategoriesResponse = zod.array(ListCategoriesResponseItem);
+
+/**
+ * @summary List all chocolate brands
+ */
+export const ListBrandsResponseItem = zod.string();
+export const ListBrandsResponse = zod.array(ListBrandsResponseItem);
 
 /**
  * @summary List all chocolate origins

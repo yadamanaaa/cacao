@@ -13,4 +13,6 @@ export interface UpdateChocolateLogBody {
   rating?: number | null;
   /** @nullable */
   note?: string | null;
+  /** @nullable */
+  purchasePlace?: string | null;
 }

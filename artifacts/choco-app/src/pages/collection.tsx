@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Star, Trash2, Edit3, MessageSquare } from "lucide-react";
+import { Star, Trash2, Edit3, MessageSquare, MapPin, Store } from "lucide-react";
 import { Link } from "wouter";
 import { 
   useListChocolateLogs, 
@@ -11,9 +11,19 @@ import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 
+const SWEETNESS_LABELS: Record<number, string> = {
+  1: "控えめ",
+  2: "やや控えめ",
+  3: "ほどよい",
+  4: "甘め",
+  5: "しっかり甘い",
+};
+
 export default function CollectionPage() {
   const [activeTab, setActiveTab] = useState<"eaten" | "wishlist">("eaten");
   const { data: logs, isLoading } = useListChocolateLogs({ type: activeTab });
+  const [editingPurchasePlace, setEditingPurchasePlace] = useState<number | null>(null);
+  const [purchasePlaceInput, setPurchasePlaceInput] = useState("");
   
   const deleteMutation = useDeleteChocolateLog();
   const updateMutation = useUpdateChocolateLog();
@@ -35,6 +45,17 @@ export default function CollectionPage() {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListChocolateLogsQueryKey() });
         toast({ title: "移動しました" });
+      }
+    });
+  };
+
+  const handleSavePurchasePlace = (id: number) => {
+    updateMutation.mutate({ id, data: { purchasePlace: purchasePlaceInput || null } }, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getListChocolateLogsQueryKey() });
+        toast({ title: "購入場所を保存しました" });
+        setEditingPurchasePlace(null);
+        setPurchasePlaceInput("");
       }
     });
   };
@@ -81,7 +102,7 @@ export default function CollectionPage() {
                   <div className="flex justify-between items-start">
                     <div>
                       <p className="text-xs text-muted-foreground mb-1 uppercase tracking-wider">{log.chocolate.brand}</p>
-                      <Link href={`/chocolate/${log.chocolate.chocolateId || log.chocolate.id}`}>
+                      <Link href={`/chocolate/${log.chocolate.id}`}>
                         <h3 className="font-serif text-xl font-bold hover:text-primary transition-colors">{log.chocolate.name}</h3>
                       </Link>
                     </div>
@@ -89,17 +110,70 @@ export default function CollectionPage() {
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   </div>
+
+                  <div className="mt-2 flex flex-wrap gap-2 text-xs text-muted-foreground">
+                    {log.chocolate.price && (
+                      <span className="px-2 py-1 bg-primary/10 text-primary rounded-md font-medium">{log.chocolate.price}</span>
+                    )}
+                    {log.chocolate.sweetnessLevel && (
+                      <span className="px-2 py-1 bg-secondary rounded-md">甘さ: {SWEETNESS_LABELS[log.chocolate.sweetnessLevel] || log.chocolate.sweetnessLevel}</span>
+                    )}
+                    <span className="px-2 py-1 bg-secondary rounded-md flex items-center gap-1">
+                      <MapPin className="w-3 h-3" /> {log.chocolate.origin}
+                    </span>
+                    <span className="px-2 py-1 bg-secondary rounded-md">カカオ{log.chocolate.cacaoPercentage}%</span>
+                  </div>
                   
                   {activeTab === "eaten" && (
-                    <div className="mt-3 bg-secondary/10 p-3 rounded-xl border border-secondary/20 flex items-start gap-3">
-                      <MessageSquare className="w-5 h-5 text-primary/60 mt-0.5 shrink-0" />
-                      <div className="flex-1">
-                        <div className="flex text-accent mb-1">
-                          {[1,2,3,4,5].map(star => (
-                            <Star key={star} className={`w-4 h-4 ${star <= (log.rating || 0) ? "fill-current" : "text-muted"}`} />
-                          ))}
+                    <div className="mt-3 space-y-2">
+                      <div className="bg-secondary/30 p-3 rounded-xl border border-border flex items-start gap-3">
+                        <MessageSquare className="w-5 h-5 text-primary/60 mt-0.5 shrink-0" />
+                        <div className="flex-1">
+                          <div className="flex text-accent mb-1">
+                            {[1,2,3,4,5].map(star => (
+                              <Star key={star} className={`w-4 h-4 ${star <= (log.rating || 0) ? "fill-current" : "text-muted"}`} />
+                            ))}
+                          </div>
+                          <p className="text-sm text-foreground/80">{log.note || "メモはありません"}</p>
                         </div>
-                        <p className="text-sm text-foreground/80">{log.note || "メモはありません"}</p>
+                      </div>
+
+                      <div className="bg-secondary/30 p-3 rounded-xl border border-border flex items-start gap-3">
+                        <Store className="w-5 h-5 text-primary/60 mt-0.5 shrink-0" />
+                        <div className="flex-1">
+                          {editingPurchasePlace === log.id ? (
+                            <div className="flex gap-2">
+                              <input
+                                type="text"
+                                value={purchasePlaceInput}
+                                onChange={(e) => setPurchasePlaceInput(e.target.value)}
+                                placeholder="例: コンビニ、百貨店、EC..."
+                                className="flex-1 px-3 py-1.5 rounded-lg bg-card border border-border text-sm outline-none focus:border-primary"
+                              />
+                              <Button size="sm" onClick={() => handleSavePurchasePlace(log.id)} className="rounded-lg text-xs">
+                                保存
+                              </Button>
+                              <Button size="sm" variant="ghost" onClick={() => setEditingPurchasePlace(null)} className="rounded-lg text-xs">
+                                取消
+                              </Button>
+                            </div>
+                          ) : (
+                            <div className="flex items-center justify-between">
+                              <p className="text-sm text-foreground/80">
+                                {log.purchasePlace || "購入場所を記録"}
+                              </p>
+                              <button
+                                onClick={() => {
+                                  setEditingPurchasePlace(log.id);
+                                  setPurchasePlaceInput(log.purchasePlace || "");
+                                }}
+                                className="text-xs text-primary hover:underline"
+                              >
+                                {log.purchasePlace ? "変更" : "追加"}
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   )}
@@ -107,9 +181,19 @@ export default function CollectionPage() {
                 
                 <div className="mt-4 flex justify-end gap-2">
                   {activeTab === "wishlist" ? (
-                    <Button size="sm" onClick={() => handleMove(log.id, "eaten")} className="rounded-lg">
-                      食べた！に変更
-                    </Button>
+                    <>
+                      <span className="text-xs text-muted-foreground mr-auto flex items-center gap-1">
+                        {log.chocolate.salesChannel && (
+                          <>
+                            <Store className="w-3.5 h-3.5" />
+                            {log.chocolate.salesChannel}
+                          </>
+                        )}
+                      </span>
+                      <Button size="sm" onClick={() => handleMove(log.id, "eaten")} className="rounded-lg">
+                        食べた！に変更
+                      </Button>
+                    </>
                   ) : (
                     <Button size="sm" variant="outline" className="rounded-lg">
                       <Edit3 className="w-4 h-4 mr-2" /> メモを編集

@@ -9,6 +9,7 @@ export const chocolateLogsTable = pgTable("chocolate_logs", {
   type: text("type").notNull(),
   rating: integer("rating"),
   note: text("note"),
+  purchasePlace: text("purchase_place"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

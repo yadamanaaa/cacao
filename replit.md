@@ -41,34 +41,45 @@ artifacts-monorepo/
 
 A Japanese-language chocolate recommendation and collection app with 4 main pages:
 
-1. **おすすめ (/)** - Mood/scene-based chocolate recommendations with drink pairing
-2. **図鑑 (/search)** - Chocolate encyclopedia with search, filter, compare
-3. **マイリスト (/collection)** - Track eaten & wishlist chocolates
-4. **診断 (/diagnosis)** - Personality & mood/condition diagnosis
+1. **おすすめ (/)** - Mood/scene-based recommendations with drink pairing, sweetness preference, and budget selector
+2. **図鑑 (/search)** - Chocolate encyclopedia with search + 5 filters: ブランド, 産地, カカオ含有量, 甘さ, 価格帯
+3. **マイリスト (/collection)** - Track eaten & wishlist chocolates with purchase place, sweetness/price info
+4. **診断 (/diagnosis)** - Personality & mood/condition diagnosis with expanded questions (甘さ好み, 予算感度, 食感好み, ブランド志向)
 
 ### Database Tables
-- `chocolates` - Chocolate catalog (name, brand, category, origin, cacao%, flavor profile, mood/scene/pairing tags, shape, ingredients, salesChannel, method, certifications)
-- `chocolate_logs` - User's eaten/wishlist records with ratings and notes
+- `chocolates` - Chocolate catalog (name, brand, category, origin, cacao%, flavorProfile, description, brandStory, imageUrl, price, moodTags, sceneTags, pairingTags, shape, ingredients, salesChannel, method, certifications, **sweetnessLevel** (1-5), **bitternessLevel** (1-5))
+- `chocolate_logs` - User's eaten/wishlist records with ratings, notes, and **purchasePlace**
 - `chocolate_reviews` - Sensory evaluation reviews (rating, meltSpeed, sweetnessWeight, temperatureChange, moistureLevel, textures, acidType, bitterType, sweetType, comment)
 
 ### API Endpoints
-- `GET /api/chocolates` - List/search chocolates (params: q, category, origin, minCacao, maxCacao)
+- `GET /api/chocolates` - List/search chocolates (params: q, category, origin, brand, minCacao, maxCacao, sweetnessLevel)
 - `GET /api/chocolates/:id` - Get chocolate detail
 - `POST /api/chocolates/compare` - Compare chocolates by IDs
 - `POST /api/recommend` - Get recommendations based on mood/scene/pairing/freeText
 - `GET /api/chocolate-logs` - List user logs (param: type=eaten|wishlist)
 - `POST /api/chocolate-logs` - Create log entry
-- `PATCH /api/chocolate-logs/:id` - Update log entry
+- `PATCH /api/chocolate-logs/:id` - Update log entry (type, rating, note, purchasePlace)
 - `DELETE /api/chocolate-logs/:id` - Delete log entry
 - `GET /api/chocolates/:id/reviews` - List reviews for a chocolate
 - `POST /api/chocolates/:id/reviews` - Submit a sensory review
 - `POST /api/diagnosis` - Get personality/mood diagnosis
+- `GET /api/brands` - List distinct brands
 - `GET /api/categories` - List categories
 - `GET /api/origins` - List origins
 
 ### Seed Data
-- 20 Japanese/international chocolates with full details (mood/scene/pairing tags, shape, ingredients, sales channel, method, certifications)
+- 20 Japanese/international chocolates with full details including sweetnessLevel and bitternessLevel (1-5 scale)
 - Run seed: `pnpm --filter @workspace/scripts run seed-chocolates`
+- Seed script clears reviews, logs, and chocolates before reseeding
+
+### Design
+- Dark warm chocolate-brown theme: background hsl(20,15%,8%), primary hsl(32,60%,50%) warm gold, cards hsl(22,15%,12%)
+- All UI text in Japanese
+- Tab icons: Sparkles (おすすめ), Library (図鑑), Heart (マイリスト), BookOpen (診断)
+
+### Consumer Survey Insights (driving feature priorities)
+- Top priorities: 価格(74%), ブランド(56%), 限定性(41%), 甘さ(48%), カカオ%(44%), 口溶け・食感(41%)
+- Top scenes: コーヒーと(52%), イベント(48%), 仕事中(44%), リラックス(41%)
 
 ## TypeScript & Composite Projects
 
@@ -76,6 +87,9 @@ Every package extends `tsconfig.base.json` which sets `composite: true`. The roo
 
 - **Always typecheck from the root** — run `pnpm run typecheck`
 - **`emitDeclarationOnly`** — we only emit `.d.ts` files during typecheck
+
+### api-zod Export Note
+`lib/api-zod/src/index.ts` re-exports Zod schemas from `generated/api.ts` and type-only exports from `generated/types/` to avoid duplicate export conflicts.
 
 ## Root Scripts
 
@@ -94,7 +108,7 @@ React + Vite frontend with wouter routing, React Query for data fetching, Tailwi
 
 ### `lib/db` (`@workspace/db`)
 
-Database layer using Drizzle ORM with PostgreSQL. Tables: chocolates, chocolate_logs.
+Database layer using Drizzle ORM with PostgreSQL. Tables: chocolates, chocolate_logs, chocolate_reviews.
 
 ### `lib/api-spec` (`@workspace/api-spec`)
 

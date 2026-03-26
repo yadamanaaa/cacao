@@ -32,4 +32,8 @@ export interface Chocolate {
   /** @nullable */
   method?: string | null;
   certifications: string[];
+  /** @nullable */
+  sweetnessLevel?: number | null;
+  /** @nullable */
+  bitternessLevel?: number | null;
 }

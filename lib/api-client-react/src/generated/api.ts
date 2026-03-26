@@ -1162,6 +1162,79 @@ export function useListCategories<
 }
 
 /**
+ * @summary List all chocolate brands
+ */
+export const getListBrandsUrl = () => {
+  return `/api/brands`;
+};
+
+export const listBrands = async (options?: RequestInit): Promise<string[]> => {
+  return customFetch<string[]>(getListBrandsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListBrandsQueryKey = () => {
+  return [`/api/brands`] as const;
+};
+
+export const getListBrandsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listBrands>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listBrands>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListBrandsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listBrands>>> = ({
+    signal,
+  }) => listBrands({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listBrands>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListBrandsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listBrands>>
+>;
+export type ListBrandsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all chocolate brands
+ */
+
+export function useListBrands<
+  TData = Awaited<ReturnType<typeof listBrands>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listBrands>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListBrandsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
  * @summary List all chocolate origins
  */
 export const getListOriginsUrl = () => {

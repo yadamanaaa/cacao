@@ -5,16 +5,22 @@ import { useGetDiagnosis } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { ChocolateCard } from "@/components/chocolate-card";
 
-// Hardcoded questions for the frontend flow
 const QUIZZES = {
   personality: [
     { id: "p1", text: "休日の過ごし方は？", options: [{ id: "A", text: "アクティブに外へ" }, { id: "B", text: "家でのんびり" }] },
     { id: "p2", text: "好きなファッションは？", options: [{ id: "A", text: "トレンド重視" }, { id: "B", text: "シンプル・定番" }] },
-    { id: "p3", text: "友達との関係は？", options: [{ id: "A", text: "広く浅く" }, { id: "B", text: "狭く深く" }] }
+    { id: "p3", text: "友達との関係は？", options: [{ id: "A", text: "広く浅く" }, { id: "B", text: "狭く深く" }] },
+    { id: "p4", text: "甘さの好みは？", options: [{ id: "A", text: "しっかり甘いのが好き" }, { id: "B", text: "甘さ控えめ・ビター派" }, { id: "C", text: "バランスが大事" }] },
+    { id: "p5", text: "チョコにかける予算は？", options: [{ id: "A", text: "コスパ重視（〜¥500）" }, { id: "B", text: "たまの贅沢（¥500〜¥1,500）" }, { id: "C", text: "最高品質を求めたい（¥1,500〜）" }] },
+    { id: "p6", text: "ブランドへのこだわりは？", options: [{ id: "A", text: "好きなブランドがある" }, { id: "B", text: "特にこだわらない" }, { id: "C", text: "新しいブランドを開拓したい" }] },
   ],
   mood_condition: [
     { id: "m1", text: "今の疲労度は？", options: [{ id: "A", text: "クタクタ" }, { id: "B", text: "ちょっと疲れた" }, { id: "C", text: "元気いっぱい" }] },
-    { id: "m2", text: "どんな甘さが欲しい？", options: [{ id: "A", text: "ガツンと甘い" }, { id: "B", text: "控えめ" }, { id: "C", text: "苦味が欲しい" }] }
+    { id: "m2", text: "どんな甘さが欲しい？", options: [{ id: "A", text: "ガツンと甘い" }, { id: "B", text: "控えめ" }, { id: "C", text: "苦味が欲しい" }] },
+    { id: "m3", text: "今どんなシーン？", options: [{ id: "A", text: "仕事・勉強の合間" }, { id: "B", text: "リラックスタイム" }, { id: "C", text: "食後のデザート" }, { id: "D", text: "小腹が空いた" }] },
+    { id: "m4", text: "好みの食感は？", options: [{ id: "A", text: "なめらか・口溶け" }, { id: "B", text: "パリッ・カリカリ" }, { id: "C", text: "もちもち・しっとり" }, { id: "D", text: "こだわらない" }] },
+    { id: "m5", text: "何と合わせたい？", options: [{ id: "A", text: "コーヒー" }, { id: "B", text: "紅茶・お茶" }, { id: "C", text: "お酒" }, { id: "D", text: "そのまま食べたい" }] },
+    { id: "m6", text: "予算感覚は？", options: [{ id: "A", text: "手軽に（〜¥500）" }, { id: "B", text: "ちょっと奮発（¥500〜¥1,500）" }, { id: "C", text: "自分へのご褒美（¥1,500〜）" }] },
   ]
 };
 
@@ -39,8 +45,7 @@ export default function DiagnosisPage() {
     if (quizType && step < QUIZZES[quizType].length - 1) {
       setStep(step + 1);
     } else if (quizType) {
-      // Submit
-      setStep(step + 1); // Move to loading state visually
+      setStep(step + 1);
       diagnosisMutation.mutate({
         data: {
           diagnosisType: quizType,
@@ -83,7 +88,8 @@ export default function DiagnosisPage() {
               <span className="text-3xl">🎭</span>
             </div>
             <h2 className="font-serif text-2xl font-bold mb-3">パーソナリティ診断</h2>
-            <p className="text-muted-foreground mb-6">いくつかの質問からあなたの性格を分析し、相性の良いチョコレートタイプをご提案します。</p>
+            <p className="text-muted-foreground mb-2">いくつかの質問からあなたの性格を分析し、相性の良いチョコレートタイプをご提案します。</p>
+            <p className="text-xs text-muted-foreground mb-6">甘さの好み・予算感・ブランド志向も考慮</p>
             <Button variant="ghost" className="p-0 text-primary hover:bg-transparent">
               診断を始める <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
@@ -94,7 +100,8 @@ export default function DiagnosisPage() {
               <span className="text-3xl">🌿</span>
             </div>
             <h2 className="font-serif text-2xl font-bold mb-3">体調・気分診断</h2>
-            <p className="text-muted-foreground mb-6">今のあなたの疲労度や気分に合わせて、心と体を癒やす最適なチョコレートをご提案します。</p>
+            <p className="text-muted-foreground mb-2">今のあなたの疲労度や気分に合わせて、心と体を癒やす最適なチョコレートをご提案します。</p>
+            <p className="text-xs text-muted-foreground mb-6">シーン・食感・ドリンクペアリングも診断</p>
             <Button variant="ghost" className="p-0 text-primary hover:bg-transparent">
               診断を始める <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
@@ -110,7 +117,7 @@ export default function DiagnosisPage() {
   return (
     <div className="max-w-2xl mx-auto py-8">
       <Button variant="ghost" onClick={reset} className="mb-8">
-        <ArrowLeft className="w-4 h-4 mr-2" /> トップへ戻る
+        <ArrowLeftIcon className="w-4 h-4 mr-2" /> トップへ戻る
       </Button>
 
       {!isComplete ? (
@@ -129,6 +136,7 @@ export default function DiagnosisPage() {
               exit={{ opacity: 0, x: -20 }}
               className="text-center"
             >
+              <p className="text-xs text-muted-foreground mb-2">Q{step + 1} / {currentQuestions.length}</p>
               <h2 className="font-serif text-3xl font-bold mb-10">{currentQuestions[step].text}</h2>
               <div className="space-y-4 max-w-md mx-auto">
                 {currentQuestions[step].options.map(opt => (
@@ -224,7 +232,6 @@ export default function DiagnosisPage() {
   );
 }
 
-// Inline missing ArrowLeft
-function ArrowLeft({ className }: { className?: string }) {
-  return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinelinejoin="round" className={className}><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+function ArrowLeftIcon({ className }: { className?: string }) {
+  return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
 }

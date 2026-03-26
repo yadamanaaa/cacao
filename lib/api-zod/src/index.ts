@@ -1,2 +1,20 @@
 export * from "./generated/api";
-export * from "./generated/types";
+export type {
+  Chocolate,
+  ChocolateLog,
+  ChocolateLogType,
+  ChocolateReview,
+  CompareRequest,
+  CreateChocolateLogBodyType,
+  DiagnosisAnswer,
+  DiagnosisRequest,
+  DiagnosisRequestDiagnosisType,
+  DiagnosisResponse,
+  HealthStatus,
+  ListChocolateLogsParams,
+  ListChocolateLogsType,
+  ListChocolatesParams,
+  RecommendRequest,
+  RecommendResponse,
+  UpdateChocolateLogBodyType,
+} from "./generated/types";

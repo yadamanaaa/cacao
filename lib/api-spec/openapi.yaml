@@ -63,6 +63,16 @@ paths:
           schema:
             type: number
           description: Maximum cacao percentage
+        - name: brand
+          in: query
+          schema:
+            type: string
+          description: Filter by brand
+        - name: sweetnessLevel
+          in: query
+          schema:
+            type: integer
+          description: Filter by sweetness level (1-5)
       responses:
         "200":
           description: List of chocolates
@@ -280,6 +290,20 @@ paths:
                 type: array
                 items:
                   type: string
+  /brands:
+    get:
+      operationId: listBrands
+      tags: [chocolates]
+      summary: List all chocolate brands
+      responses:
+        "200":
+          description: List of brands
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
   /origins:
     get:
       operationId: listOrigins
@@ -354,6 +378,10 @@ components:
           type: array
           items:
             type: string
+        sweetnessLevel:
+          type: ["integer", "null"]
+        bitternessLevel:
+          type: ["integer", "null"]
       required:
         - id
         - name
@@ -415,6 +443,8 @@ components:
           type: ["integer", "null"]
         note:
           type: ["string", "null"]
+        purchasePlace:
+          type: ["string", "null"]
         createdAt:
           type: string
           format: date-time
@@ -438,6 +468,8 @@ components:
           type: ["integer", "null"]
         note:
           type: ["string", "null"]
+        purchasePlace:
+          type: ["string", "null"]
       required:
         - chocolateId
         - type
@@ -450,6 +482,8 @@ components:
         rating:
           type: ["integer", "null"]
         note:
+          type: ["string", "null"]
+        purchasePlace:
           type: ["string", "null"]
     DiagnosisRequest:
       type: object

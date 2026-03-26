@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Link } from "wouter";
 import { Search as SearchIcon, ArrowRightLeft } from "lucide-react";
-import { useListChocolates, useListOrigins } from "@workspace/api-client-react";
+import { useListChocolates, useListOrigins, useListBrands } from "@workspace/api-client-react";
 import { ChocolateCard } from "@/components/chocolate-card";
 import { Button } from "@/components/ui/button";
 import { useCompare } from "@/hooks/use-compare-store";
@@ -16,7 +16,12 @@ const CACAO_RANGES = [
   { label: "85%〜", min: 85, max: undefined },
 ];
 
-const TEXTURE_OPTIONS = ["すべて", "パリッ", "カリカリ", "ねっとり", "ザクザク", "なめらか"];
+const SWEETNESS_OPTIONS = [
+  { label: "すべて", value: 0 },
+  { label: "控えめ（1-2）", value: 1 },
+  { label: "ほどよい（3）", value: 3 },
+  { label: "しっかり甘い（4-5）", value: 4 },
+];
 
 const PRICE_RANGES = [
   { label: "すべて", max: undefined },
@@ -34,9 +39,10 @@ function parsePrice(p: string | null | undefined): number | null {
 
 export default function SearchPage() {
   const [q, setQ] = useState("");
+  const [brand, setBrand] = useState<string>("");
   const [origin, setOrigin] = useState<string>("");
   const [cacaoRange, setCacaoRange] = useState(0);
-  const [texture, setTexture] = useState("すべて");
+  const [sweetnessFilter, setSweetnessFilter] = useState(0);
   const [priceRange, setPriceRange] = useState(0);
 
   const { compareIds, clearCompare } = useCompare();
@@ -45,22 +51,27 @@ export default function SearchPage() {
   const { data: chocolates, isLoading } = useListChocolates({
     q: q || undefined,
     origin: origin || undefined,
+    brand: brand || undefined,
     minCacao: cacao.min,
     maxCacao: cacao.max,
   });
 
   const { data: origins } = useListOrigins();
+  const { data: brands } = useListBrands();
 
   const filtered = useMemo(() => {
     if (!chocolates) return [];
     let result = chocolates;
 
-    if (texture !== "すべて") {
-      result = result.filter(
-        (c) =>
-          c.flavorProfile.some((f) => f.includes(texture)) ||
-          c.category.includes(texture)
-      );
+    const sw = SWEETNESS_OPTIONS[sweetnessFilter];
+    if (sw.value > 0) {
+      if (sw.value <= 2) {
+        result = result.filter((c) => c.sweetnessLevel !== null && c.sweetnessLevel !== undefined && c.sweetnessLevel <= 2);
+      } else if (sw.value === 3) {
+        result = result.filter((c) => c.sweetnessLevel === 3);
+      } else {
+        result = result.filter((c) => c.sweetnessLevel !== null && c.sweetnessLevel !== undefined && c.sweetnessLevel >= 4);
+      }
     }
 
     const pr = PRICE_RANGES[priceRange];
@@ -75,7 +86,7 @@ export default function SearchPage() {
     }
 
     return result;
-  }, [chocolates, texture, priceRange]);
+  }, [chocolates, sweetnessFilter, priceRange]);
 
   return (
     <div className="space-y-8 pb-20">
@@ -95,7 +106,20 @@ export default function SearchPage() {
         />
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div>
+          <label className="block text-xs font-medium text-muted-foreground mb-1.5">ブランド</label>
+          <select
+            value={brand}
+            onChange={(e) => setBrand(e.target.value)}
+            className="w-full px-3 py-2.5 rounded-xl border border-border bg-card text-foreground outline-none focus:border-primary text-sm"
+          >
+            <option value="">すべて</option>
+            {brands?.map((b) => (
+              <option key={b} value={b}>{b}</option>
+            ))}
+          </select>
+        </div>
         <div>
           <label className="block text-xs font-medium text-muted-foreground mb-1.5">産地</label>
           <select
@@ -122,14 +146,14 @@ export default function SearchPage() {
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-muted-foreground mb-1.5">テクスチャ</label>
+          <label className="block text-xs font-medium text-muted-foreground mb-1.5">甘さ</label>
           <select
-            value={texture}
-            onChange={(e) => setTexture(e.target.value)}
+            value={sweetnessFilter}
+            onChange={(e) => setSweetnessFilter(Number(e.target.value))}
             className="w-full px-3 py-2.5 rounded-xl border border-border bg-card text-foreground outline-none focus:border-primary text-sm"
           >
-            {TEXTURE_OPTIONS.map((t) => (
-              <option key={t} value={t}>{t}</option>
+            {SWEETNESS_OPTIONS.map((s, i) => (
+              <option key={i} value={i}>{s.label}</option>
             ))}
           </select>
         </div>

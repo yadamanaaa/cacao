@@ -16,6 +16,8 @@ export interface ChocolateLog {
   rating?: number | null;
   /** @nullable */
   note?: string | null;
+  /** @nullable */
+  purchasePlace?: string | null;
   createdAt: Date;
   chocolate: Chocolate;
 }

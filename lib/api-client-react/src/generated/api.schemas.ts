@@ -35,6 +35,10 @@ export interface Chocolate {
   /** @nullable */
   method?: string | null;
   certifications: string[];
+  /** @nullable */
+  sweetnessLevel?: number | null;
+  /** @nullable */
+  bitternessLevel?: number | null;
 }
 
 export interface CompareRequest {
@@ -69,6 +73,8 @@ export interface ChocolateLog {
   rating?: number | null;
   /** @nullable */
   note?: string | null;
+  /** @nullable */
+  purchasePlace?: string | null;
   createdAt: string;
   chocolate: Chocolate;
 }
@@ -88,6 +94,8 @@ export interface CreateChocolateLogBody {
   rating?: number | null;
   /** @nullable */
   note?: string | null;
+  /** @nullable */
+  purchasePlace?: string | null;
 }
 
 export type UpdateChocolateLogBodyType =
@@ -104,6 +112,8 @@ export interface UpdateChocolateLogBody {
   rating?: number | null;
   /** @nullable */
   note?: string | null;
+  /** @nullable */
+  purchasePlace?: string | null;
 }
 
 export type DiagnosisRequestDiagnosisType =
@@ -191,6 +201,14 @@ export type ListChocolatesParams = {
    * Maximum cacao percentage
    */
   maxCacao?: number;
+  /**
+   * Filter by brand
+   */
+  brand?: string;
+  /**
+   * Filter by sweetness level (1-5)
+   */
+  sweetnessLevel?: number;
 };
 
 export type ListChocolateLogsParams = {

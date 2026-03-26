@@ -22,6 +22,8 @@ export const chocolatesTable = pgTable("chocolates", {
   salesChannel: text("sales_channel"),
   method: text("method"),
   certifications: text("certifications").array().notNull().default([]),
+  sweetnessLevel: integer("sweetness_level"),
+  bitternessLevel: integer("bitterness_level"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

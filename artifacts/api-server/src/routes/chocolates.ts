@@ -10,6 +10,7 @@ import {
   CompareChocolatesResponse,
   ListCategoriesResponse,
   ListOriginsResponse,
+  ListBrandsResponse,
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
@@ -38,11 +39,17 @@ router.get("/chocolates", async (req, res): Promise<void> => {
   if (params.data.origin) {
     conditions.push(eq(chocolatesTable.origin, params.data.origin));
   }
+  if (params.data.brand) {
+    conditions.push(eq(chocolatesTable.brand, params.data.brand));
+  }
   if (params.data.minCacao !== undefined) {
     conditions.push(gte(chocolatesTable.cacaoPercentage, params.data.minCacao));
   }
   if (params.data.maxCacao !== undefined) {
     conditions.push(lte(chocolatesTable.cacaoPercentage, params.data.maxCacao));
+  }
+  if (params.data.sweetnessLevel !== undefined) {
+    conditions.push(eq(chocolatesTable.sweetnessLevel, params.data.sweetnessLevel));
   }
 
   const where = conditions.length > 0 ? and(...conditions) : undefined;
@@ -84,6 +91,14 @@ router.post("/chocolates/compare", async (req, res): Promise<void> => {
     .where(inArray(chocolatesTable.id, parsed.data.ids));
 
   res.json(CompareChocolatesResponse.parse(chocolates));
+});
+
+router.get("/brands", async (_req, res): Promise<void> => {
+  const rows = await db
+    .selectDistinct({ brand: chocolatesTable.brand })
+    .from(chocolatesTable);
+  const brands = rows.map((r) => r.brand);
+  res.json(ListBrandsResponse.parse(brands));
 });
 
 router.get("/categories", async (_req, res): Promise<void> => {

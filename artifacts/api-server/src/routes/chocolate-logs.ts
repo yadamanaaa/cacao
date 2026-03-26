@@ -27,6 +27,7 @@ router.get("/chocolate-logs", async (req, res): Promise<void> => {
       type: chocolateLogsTable.type,
       rating: chocolateLogsTable.rating,
       note: chocolateLogsTable.note,
+      purchasePlace: chocolateLogsTable.purchasePlace,
       createdAt: chocolateLogsTable.createdAt,
       chocolate: {
         id: chocolatesTable.id,
@@ -48,6 +49,8 @@ router.get("/chocolate-logs", async (req, res): Promise<void> => {
         salesChannel: chocolatesTable.salesChannel,
         method: chocolatesTable.method,
         certifications: chocolatesTable.certifications,
+        sweetnessLevel: chocolatesTable.sweetnessLevel,
+        bitternessLevel: chocolatesTable.bitternessLevel,
       },
     })
     .from(chocolateLogsTable)

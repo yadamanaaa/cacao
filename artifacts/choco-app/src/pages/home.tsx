@@ -14,6 +14,9 @@ const MOOD_CARDS = [
   { label: "冒険したい", sub: "新しい味へ", icon: "🗺️" },
   { label: "朝の一口", sub: "一日の始まりに", icon: "🌅" },
   { label: "自分へご褒美", sub: "特別なひとりの時間", icon: "💝" },
+  { label: "食後のデザート", sub: "食事の締めくくりに", icon: "🍽️" },
+  { label: "小腹が空いた", sub: "手軽に満たしたい", icon: "🍫" },
+  { label: "イベント", sub: "バレンタイン・記念日", icon: "🎉" },
 ];
 
 const PAIRINGS = [
@@ -26,9 +29,26 @@ const PAIRINGS = [
   { label: "なし（そのまま）", icon: "🍫" },
 ];
 
+const SWEETNESS_OPTIONS = [
+  { label: "しっかり甘い", value: "甘い", icon: "🍯" },
+  { label: "控えめ", value: "控えめ", icon: "🌿" },
+  { label: "ビター寄り", value: "ビター", icon: "🖤" },
+  { label: "こだわらない", value: "", icon: "🤷" },
+];
+
+const BUDGET_OPTIONS = [
+  { label: "〜¥500", value: "〜¥500" },
+  { label: "¥500〜¥1,000", value: "¥500〜¥1,000" },
+  { label: "¥1,000〜¥2,000", value: "¥1,000〜¥2,000" },
+  { label: "¥2,000〜", value: "¥2,000〜" },
+  { label: "気にしない", value: "" },
+];
+
 export default function Home() {
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [selectedPairing, setSelectedPairing] = useState<string | null>(null);
+  const [selectedSweetness, setSelectedSweetness] = useState<string | null>(null);
+  const [selectedBudget, setSelectedBudget] = useState<string | null>(null);
   const [freeText, setFreeText] = useState("");
   const [showResults, setShowResults] = useState(false);
 
@@ -45,10 +65,15 @@ export default function Home() {
   const handleRecommend = () => {
     if (!selectedMood && !selectedPairing) return;
     setShowResults(true);
+    const extras: string[] = [];
+    if (selectedSweetness) extras.push(`甘さ: ${selectedSweetness}`);
+    if (selectedBudget) extras.push(`予算: ${selectedBudget}`);
+
     recommendMutation.mutate({
       data: {
         mood: selectedMood || undefined,
         pairing: selectedPairing || undefined,
+        freeText: extras.length > 0 ? extras.join("、") : undefined,
       }
     });
   };
@@ -65,10 +90,14 @@ export default function Home() {
   const reset = () => {
     setSelectedMood(null);
     setSelectedPairing(null);
+    setSelectedSweetness(null);
+    setSelectedBudget(null);
     setFreeText("");
     setShowResults(false);
     recommendMutation.reset();
   };
+
+  const hasSelection = selectedMood || selectedPairing;
 
   return (
     <div className="space-y-12">
@@ -134,7 +163,7 @@ export default function Home() {
             </div>
 
             <div className="border-t border-border pt-10">
-              <p className="text-xs tracking-[0.3em] text-center text-muted-foreground mb-2 uppercase">Pairing</p>
+              <p className="text-[10px] tracking-[0.3em] text-center text-muted-foreground mb-2 uppercase">Pairing</p>
               <h2 className="font-serif text-xl md:text-2xl font-bold text-center mb-6">合わせる飲み物は？</h2>
               <div className="flex flex-wrap justify-center gap-3">
                 {PAIRINGS.map((item) => (
@@ -154,21 +183,69 @@ export default function Home() {
               </div>
             </div>
 
-            {(selectedMood || selectedPairing) && (
+            {hasSelection && (
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex justify-center"
+                className="space-y-8"
               >
-                <Button
-                  size="lg"
-                  className="px-10 py-6 rounded-2xl text-lg font-bold shadow-lg"
-                  onClick={handleRecommend}
-                >
-                  <Sparkles className="w-5 h-5 mr-2" />
-                  おすすめを見る
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </Button>
+                <div className="border-t border-border pt-10">
+                  <p className="text-[10px] tracking-[0.3em] text-center text-muted-foreground mb-2 uppercase">Preference</p>
+                  <h2 className="font-serif text-xl md:text-2xl font-bold text-center mb-6">好みをもう少し教えて</h2>
+
+                  <div className="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto">
+                    <div>
+                      <p className="text-sm font-bold text-foreground mb-3">甘さの好み</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {SWEETNESS_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.label}
+                            onClick={() => setSelectedSweetness(selectedSweetness === opt.value ? null : opt.value)}
+                            className={`flex items-center gap-2 px-4 py-3 rounded-xl border-2 text-sm font-medium transition-all ${
+                              selectedSweetness === opt.value
+                                ? "border-primary bg-primary/10 text-primary"
+                                : "border-border bg-card text-foreground hover:border-primary/30"
+                            }`}
+                          >
+                            <span>{opt.icon}</span>
+                            <span>{opt.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className="text-sm font-bold text-foreground mb-3">予算</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {BUDGET_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.label}
+                            onClick={() => setSelectedBudget(selectedBudget === opt.value ? null : opt.value)}
+                            className={`px-4 py-3 rounded-xl border-2 text-sm font-medium transition-all ${
+                              selectedBudget === opt.value
+                                ? "border-primary bg-primary/10 text-primary"
+                                : "border-border bg-card text-foreground hover:border-primary/30"
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex justify-center pt-4">
+                  <Button
+                    size="lg"
+                    className="px-10 py-6 rounded-2xl text-lg font-bold shadow-lg"
+                    onClick={handleRecommend}
+                  >
+                    <Sparkles className="w-5 h-5 mr-2" />
+                    おすすめを見る
+                    <ArrowRight className="w-5 h-5 ml-2" />
+                  </Button>
+                </div>
               </motion.div>
             )}
 

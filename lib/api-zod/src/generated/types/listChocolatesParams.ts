@@ -27,4 +27,12 @@ export type ListChocolatesParams = {
    * Maximum cacao percentage
    */
   maxCacao?: number;
+  /**
+   * Filter by brand
+   */
+  brand?: string;
+  /**
+   * Filter by sweetness level (1-5)
+   */
+  sweetnessLevel?: number;
 };

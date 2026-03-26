@@ -282,6 +282,8 @@ export default function ChocolateDetailPage() {
           <InfoItem label="カカオ含有量" value={`${chocolate.cacaoPercentage}%`} />
           <InfoItem label="原材料" value={chocolate.ingredients || "—"} full />
           <InfoItem label="原産地" value={chocolate.origin} />
+          <InfoItem label="甘さレベル" value={chocolate.sweetnessLevel ? `${"🍯".repeat(chocolate.sweetnessLevel)} (${chocolate.sweetnessLevel}/5)` : "—"} />
+          <InfoItem label="ビターレベル" value={chocolate.bitternessLevel ? `${"🖤".repeat(chocolate.bitternessLevel)} (${chocolate.bitternessLevel}/5)` : "—"} />
           <InfoItem label="価格帯" value={chocolate.price || "—"} />
           <InfoItem label="販売チャネル" value={chocolate.salesChannel || "—"} full />
           <InfoItem label="製法" value={chocolate.method || "—"} full />
