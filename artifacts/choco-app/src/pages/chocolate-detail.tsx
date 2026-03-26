@@ -229,25 +229,25 @@ export default function ChocolateDetailPage() {
         <ArrowLeft className="w-4 h-4 mr-2" /> 戻る
       </Button>
 
-      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-b from-primary/90 to-primary px-6 py-10 md:py-14 text-primary-foreground mb-8">
-        <div className="absolute top-4 right-6 text-[120px] font-serif font-bold opacity-10 leading-none select-none">
+      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-b from-card to-secondary px-6 py-10 md:py-14 text-foreground border border-border mb-8">
+        <div className="absolute top-4 right-6 text-[120px] font-serif font-bold opacity-5 leading-none select-none text-primary">
           {chocolate.cacaoPercentage}%
         </div>
         <div className="relative z-10">
-          <p className="text-xs tracking-[0.2em] uppercase text-primary-foreground/70 mb-1">
+          <p className="text-xs tracking-[0.2em] uppercase text-muted-foreground mb-1">
             {chocolate.brand} · {chocolate.origin}
           </p>
           <h1 className="font-serif text-3xl md:text-4xl font-bold leading-tight mb-3">
             {chocolate.name}
           </h1>
-          <p className="text-sm text-primary-foreground/80 mb-4">
+          <p className="text-sm text-muted-foreground mb-4">
             {chocolate.brand} · カカオ{chocolate.cacaoPercentage}%
           </p>
           <div className="flex flex-wrap gap-2">
             {chocolate.flavorProfile.map((tag) => (
               <span
                 key={tag}
-                className="px-3 py-1 text-xs font-medium rounded-full border border-primary-foreground/30 bg-primary-foreground/10"
+                className="px-3 py-1 text-xs font-medium rounded-full border border-primary/30 bg-primary/10 text-primary"
               >
                 {tag}
               </span>
@@ -266,7 +266,7 @@ export default function ChocolateDetailPage() {
           <CheckCircleIcon className="w-5 h-5 mr-2" /> 食べた！
         </Button>
         <Button
-          className="flex-1 rounded-2xl py-6 text-base font-bold border-2 border-primary text-primary hover:bg-primary/5"
+          className="flex-1 rounded-2xl py-6 text-base font-bold border-2 border-primary text-primary hover:bg-primary/10"
           variant="outline"
           onClick={() => handleAddLog("wishlist")}
           disabled={addLogMutation.isPending}
@@ -301,7 +301,7 @@ export default function ChocolateDetailPage() {
             {chocolate.certifications.map((cert) => (
               <span
                 key={cert}
-                className="px-3 py-1.5 text-xs rounded-full border border-green-300 bg-green-50 text-green-700 font-medium"
+                className="px-3 py-1.5 text-xs rounded-full border border-green-700 bg-green-900/30 text-green-400 font-medium"
               >
                 ✓ {cert}
               </span>
@@ -377,7 +377,7 @@ export default function ChocolateDetailPage() {
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder="食べたシーン、香り、余韻...なんでも"
-              className="w-full px-4 py-3 rounded-xl bg-background border-2 border-border focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all outline-none min-h-[100px] resize-y"
+              className="w-full px-4 py-3 rounded-xl bg-card border-2 border-border focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all outline-none min-h-[100px] resize-y"
             />
           </div>
 

@@ -22,7 +22,7 @@ export function Layout({ children }: LayoutProps) {
       <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-md">
         <div className="container mx-auto h-16 flex items-center justify-center md:justify-start px-4">
           <Link href="/" className="font-serif text-xl font-bold text-primary flex items-center gap-2">
-            <span className="text-2xl">🍫</span> ChocoLife
+            <span className="text-2xl">🍫</span> Cacaolog
           </Link>
         </div>
       </header>

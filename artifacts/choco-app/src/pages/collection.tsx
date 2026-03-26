@@ -50,7 +50,7 @@ export default function CollectionPage() {
         <button
           onClick={() => setActiveTab("eaten")}
           className={`flex-1 py-3 px-4 rounded-xl text-sm font-bold transition-all ${
-            activeTab === "eaten" ? "bg-background shadow-md text-primary" : "text-muted-foreground"
+            activeTab === "eaten" ? "bg-card shadow-md text-primary" : "text-muted-foreground"
           }`}
         >
           食べたチョコ
@@ -58,7 +58,7 @@ export default function CollectionPage() {
         <button
           onClick={() => setActiveTab("wishlist")}
           className={`flex-1 py-3 px-4 rounded-xl text-sm font-bold transition-all ${
-            activeTab === "wishlist" ? "bg-background shadow-md text-primary" : "text-muted-foreground"
+            activeTab === "wishlist" ? "bg-card shadow-md text-primary" : "text-muted-foreground"
           }`}
         >
           食べたいリスト

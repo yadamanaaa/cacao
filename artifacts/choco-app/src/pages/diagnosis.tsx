@@ -135,7 +135,7 @@ export default function DiagnosisPage() {
                   <Button 
                     key={opt.id} 
                     variant="outline" 
-                    className="w-full text-lg py-8 rounded-2xl hover:bg-primary/5 hover:border-primary/50"
+                    className="w-full text-lg py-8 rounded-2xl hover:bg-primary/10 hover:border-primary/50"
                     onClick={() => handleAnswer(currentQuestions[step].id, opt.id)}
                   >
                     {opt.text}
@@ -165,18 +165,18 @@ export default function DiagnosisPage() {
               animate={{ opacity: 1, scale: 1 }}
               className="space-y-8"
             >
-              <div className="bg-primary text-primary-foreground p-8 md:p-12 rounded-3xl text-center relative overflow-hidden">
-                <div className="absolute top-0 right-0 -mr-10 -mt-10 w-40 h-40 bg-white/10 rounded-full blur-3xl" />
-                <span className="inline-block px-4 py-1.5 bg-white/20 rounded-full text-sm font-bold mb-6 backdrop-blur">
+              <div className="bg-gradient-to-b from-card to-secondary p-8 md:p-12 rounded-3xl text-center relative overflow-hidden border border-border">
+                <div className="absolute top-0 right-0 -mr-10 -mt-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />
+                <span className="inline-block px-4 py-1.5 bg-primary/20 text-primary rounded-full text-sm font-bold mb-6 backdrop-blur">
                   診断結果
                 </span>
-                <h2 className="font-serif text-3xl md:text-5xl font-bold mb-6">{diagnosisMutation.data.title}</h2>
-                <p className="text-lg text-primary-foreground/90 leading-relaxed mb-8">
+                <h2 className="font-serif text-3xl md:text-5xl font-bold mb-6 text-foreground">{diagnosisMutation.data.title}</h2>
+                <p className="text-lg text-foreground/80 leading-relaxed mb-8">
                   {diagnosisMutation.data.description}
                 </p>
-                <div className="bg-white/10 p-6 rounded-2xl backdrop-blur-md">
-                  <p className="text-sm uppercase tracking-widest text-primary-foreground/70 mb-2">おすすめのタイプ</p>
-                  <p className="font-serif text-2xl font-bold">{diagnosisMutation.data.chocolateType}</p>
+                <div className="bg-primary/10 p-6 rounded-2xl border border-primary/20">
+                  <p className="text-sm uppercase tracking-widest text-muted-foreground mb-2">おすすめのタイプ</p>
+                  <p className="font-serif text-2xl font-bold text-primary">{diagnosisMutation.data.chocolateType}</p>
                 </div>
               </div>
 

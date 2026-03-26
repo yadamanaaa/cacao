@@ -50,42 +50,35 @@
 }
 
 :root {
-  /* Warm Cream / Off-white background */
-  --background: 36 33% 97%;
-  /* Deep Chocolate Brown */
-  --foreground: 21 40% 12%;
+  --background: 20 15% 8%;
+  --foreground: 35 30% 90%;
   
-  /* Rich Milk Chocolate */
-  --primary: 21 53% 35%;
-  --primary-foreground: 36 33% 97%;
+  --primary: 32 60% 50%;
+  --primary-foreground: 20 10% 5%;
   
-  /* Light Cocoa / Tan */
-  --secondary: 34 43% 68%;
-  --secondary-foreground: 21 40% 12%;
+  --secondary: 25 20% 18%;
+  --secondary-foreground: 35 25% 80%;
   
-  /* Soft warm grey for muting */
-  --muted: 36 20% 90%;
-  --muted-foreground: 25 15% 45%;
+  --muted: 20 12% 14%;
+  --muted-foreground: 30 15% 55%;
   
-  /* Caramel / Gold Accent */
-  --accent: 35 50% 43%;
-  --accent-foreground: 36 33% 97%;
+  --accent: 38 65% 55%;
+  --accent-foreground: 20 10% 5%;
   
-  /* Reddish warm brown for destructive */
-  --destructive: 0 60% 45%;
+  --destructive: 0 55% 50%;
   --destructive-foreground: 0 0% 100%;
 
-  --card: 0 0% 100%;
-  --card-foreground: 21 40% 12%;
-  --card-border: 34 20% 85%;
+  --card: 22 15% 12%;
+  --card-foreground: 35 30% 90%;
+  --card-border: 25 15% 20%;
 
-  --popover: 0 0% 100%;
-  --popover-foreground: 21 40% 12%;
-  --popover-border: 34 20% 85%;
+  --popover: 22 15% 12%;
+  --popover-foreground: 35 30% 90%;
+  --popover-border: 25 15% 20%;
 
-  --border: 34 20% 85%;
-  --input: 34 20% 85%;
-  --ring: 21 53% 35%;
+  --border: 25 12% 20%;
+  --input: 25 12% 20%;
+  --ring: 32 60% 50%;
 
   --app-font-sans: 'Zen Kaku Gothic New', sans-serif;
   --app-font-serif: 'Noto Serif JP', serif;
@@ -106,7 +99,6 @@
   }
 }
 
-/* Custom scrollbar for an elegant feel */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

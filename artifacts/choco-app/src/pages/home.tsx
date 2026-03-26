@@ -72,21 +72,21 @@ export default function Home() {
 
   return (
     <div className="space-y-12">
-      <section className="relative rounded-3xl overflow-hidden shadow-2xl bg-primary">
+      <section className="relative rounded-3xl overflow-hidden shadow-2xl bg-card border border-border">
         <div className="absolute inset-0">
           <img 
             src={`${import.meta.env.BASE_URL}images/hero-chocolate.png`} 
             alt="Delicious poured chocolate" 
-            className="w-full h-full object-cover opacity-60"
+            className="w-full h-full object-cover opacity-40"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-primary/90 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-card/95 via-card/60 to-transparent" />
         </div>
-        <div className="relative z-10 px-6 py-16 md:py-24 text-center text-primary-foreground">
-          <Sparkles className="w-10 h-10 mx-auto mb-4 text-accent" />
+        <div className="relative z-10 px-6 py-16 md:py-24 text-center text-foreground">
+          <Sparkles className="w-10 h-10 mx-auto mb-4 text-primary" />
           <h1 className="font-serif text-3xl md:text-5xl font-bold mb-4 leading-tight">
             今のあなたに、<br/>最高のひと粒を。
           </h1>
-          <p className="text-lg md:text-xl text-primary-foreground/90 max-w-xl mx-auto font-medium">
+          <p className="text-lg md:text-xl text-foreground/80 max-w-xl mx-auto font-medium">
             気分やシーンに合わせて、今のあなたにぴったりのチョコレートをご提案します。
           </p>
         </div>
@@ -111,7 +111,7 @@ export default function Home() {
                     onClick={() => handleMoodSelect(item.label)}
                     className={`relative flex flex-col items-center gap-2 p-5 md:p-6 rounded-2xl border-2 transition-all duration-200 hover:shadow-md ${
                       selectedMood === item.label
-                        ? "border-primary bg-primary/5 shadow-md"
+                        ? "border-primary bg-primary/10 shadow-md"
                         : "border-border bg-card hover:border-primary/30"
                     }`}
                   >
@@ -143,7 +143,7 @@ export default function Home() {
                     onClick={() => handlePairingSelect(item.label)}
                     className={`flex items-center gap-2 px-5 py-3 rounded-full border-2 transition-all duration-200 hover:shadow-sm text-sm font-medium ${
                       selectedPairing === item.label
-                        ? "border-primary bg-primary/5 text-primary"
+                        ? "border-primary bg-primary/10 text-primary"
                         : "border-border bg-card text-foreground hover:border-primary/30"
                     }`}
                   >
@@ -180,7 +180,7 @@ export default function Home() {
                   placeholder="例：ナッツが入ったビターチョコ..."
                   value={freeText}
                   onChange={(e) => setFreeText(e.target.value)}
-                  className="flex-1 px-4 py-3 rounded-xl bg-background border-2 border-border focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all outline-none"
+                  className="flex-1 px-4 py-3 rounded-xl bg-card border-2 border-border focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all outline-none"
                 />
                 <Button type="submit" size="default" className="px-6 rounded-xl">
                   提案

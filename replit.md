@@ -37,7 +37,7 @@ artifacts-monorepo/
 └── package.json
 ```
 
-## App: ChocoLife (Chocolate App)
+## App: Cacaolog (Chocolate App)
 
 A Japanese-language chocolate recommendation and collection app with 4 main pages:
 

@@ -1,98 +1,164 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Link } from "wouter";
-import { Search as SearchIcon, Filter, X, ArrowRightLeft } from "lucide-react";
-import { useListChocolates, useListCategories, useListOrigins } from "@workspace/api-client-react";
+import { Search as SearchIcon, ArrowRightLeft } from "lucide-react";
+import { useListChocolates, useListOrigins } from "@workspace/api-client-react";
 import { ChocolateCard } from "@/components/chocolate-card";
 import { Button } from "@/components/ui/button";
 import { useCompare } from "@/hooks/use-compare-store";
 import { cn } from "@/lib/utils";
 
+const CACAO_RANGES = [
+  { label: "すべて", min: undefined, max: undefined },
+  { label: "〜30%", min: undefined, max: 30 },
+  { label: "30〜50%", min: 30, max: 50 },
+  { label: "50〜70%", min: 50, max: 70 },
+  { label: "70〜85%", min: 70, max: 85 },
+  { label: "85%〜", min: 85, max: undefined },
+];
+
+const TEXTURE_OPTIONS = ["すべて", "パリッ", "カリカリ", "ねっとり", "ザクザク", "なめらか"];
+
+const PRICE_RANGES = [
+  { label: "すべて", max: undefined },
+  { label: "〜¥500", max: 500 },
+  { label: "¥500〜¥1,000", min: 500, max: 1000 },
+  { label: "¥1,000〜¥2,000", min: 1000, max: 2000 },
+  { label: "¥2,000〜", min: 2000, max: undefined },
+];
+
+function parsePrice(p: string | null | undefined): number | null {
+  if (!p) return null;
+  const n = parseInt(p.replace(/[^0-9]/g, ""), 10);
+  return isNaN(n) ? null : n;
+}
+
 export default function SearchPage() {
   const [q, setQ] = useState("");
-  const [category, setCategory] = useState<string>("");
   const [origin, setOrigin] = useState<string>("");
-  const [showFilters, setShowFilters] = useState(false);
+  const [cacaoRange, setCacaoRange] = useState(0);
+  const [texture, setTexture] = useState("すべて");
+  const [priceRange, setPriceRange] = useState(0);
 
   const { compareIds, clearCompare } = useCompare();
 
+  const cacao = CACAO_RANGES[cacaoRange];
   const { data: chocolates, isLoading } = useListChocolates({
     q: q || undefined,
-    category: category || undefined,
     origin: origin || undefined,
+    minCacao: cacao.min,
+    maxCacao: cacao.max,
   });
 
-  const { data: categories } = useListCategories();
   const { data: origins } = useListOrigins();
+
+  const filtered = useMemo(() => {
+    if (!chocolates) return [];
+    let result = chocolates;
+
+    if (texture !== "すべて") {
+      result = result.filter(
+        (c) =>
+          c.flavorProfile.some((f) => f.includes(texture)) ||
+          c.category.includes(texture)
+      );
+    }
+
+    const pr = PRICE_RANGES[priceRange];
+    if (pr.max !== undefined || (pr as any).min !== undefined) {
+      result = result.filter((c) => {
+        const price = parsePrice(c.price);
+        if (price === null) return false;
+        if ((pr as any).min !== undefined && price < (pr as any).min) return false;
+        if (pr.max !== undefined && price > pr.max) return false;
+        return true;
+      });
+    }
+
+    return result;
+  }, [chocolates, texture, priceRange]);
 
   return (
     <div className="space-y-8 pb-20">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="text-center">
+        <p className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground mb-2">Catalog</p>
+        <h1 className="font-serif text-3xl font-bold text-foreground">チョコレート図鑑</h1>
+      </div>
+
+      <div className="relative">
+        <SearchIcon className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+        <input
+          type="text"
+          placeholder="名前・ブランド・産地・タグで検索..."
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          className="w-full pl-14 pr-4 py-4 rounded-2xl bg-card border border-border focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all outline-none text-foreground placeholder:text-muted-foreground"
+        />
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div>
-          <h1 className="font-serif text-3xl font-bold text-foreground">チョコレート図鑑</h1>
-          <p className="text-muted-foreground mt-1">チョコレートの世界を探索しましょう</p>
+          <label className="block text-xs font-medium text-muted-foreground mb-1.5">産地</label>
+          <select
+            value={origin}
+            onChange={(e) => setOrigin(e.target.value)}
+            className="w-full px-3 py-2.5 rounded-xl border border-border bg-card text-foreground outline-none focus:border-primary text-sm"
+          >
+            <option value="">すべて</option>
+            {origins?.map((o) => (
+              <option key={o} value={o}>{o}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-muted-foreground mb-1.5">カカオ含有量</label>
+          <select
+            value={cacaoRange}
+            onChange={(e) => setCacaoRange(Number(e.target.value))}
+            className="w-full px-3 py-2.5 rounded-xl border border-border bg-card text-foreground outline-none focus:border-primary text-sm"
+          >
+            {CACAO_RANGES.map((r, i) => (
+              <option key={i} value={i}>{r.label}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-muted-foreground mb-1.5">テクスチャ</label>
+          <select
+            value={texture}
+            onChange={(e) => setTexture(e.target.value)}
+            className="w-full px-3 py-2.5 rounded-xl border border-border bg-card text-foreground outline-none focus:border-primary text-sm"
+          >
+            {TEXTURE_OPTIONS.map((t) => (
+              <option key={t} value={t}>{t}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-muted-foreground mb-1.5">価格帯</label>
+          <select
+            value={priceRange}
+            onChange={(e) => setPriceRange(Number(e.target.value))}
+            className="w-full px-3 py-2.5 rounded-xl border border-border bg-card text-foreground outline-none focus:border-primary text-sm"
+          >
+            {PRICE_RANGES.map((r, i) => (
+              <option key={i} value={i}>{r.label}</option>
+            ))}
+          </select>
         </div>
       </div>
-
-      <div className="flex gap-2">
-        <div className="relative flex-1">
-          <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="チョコレート名やブランドで検索..."
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            className="w-full pl-12 pr-4 py-3 rounded-xl bg-background border-2 border-border focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all outline-none"
-          />
-        </div>
-        <Button 
-          variant={showFilters ? "default" : "outline"} 
-          className="h-auto aspect-square rounded-xl md:px-4 md:aspect-auto"
-          onClick={() => setShowFilters(!showFilters)}
-        >
-          <Filter className="w-5 h-5 md:mr-2" />
-          <span className="hidden md:inline">フィルター</span>
-        </Button>
-      </div>
-
-      {showFilters && (
-        <div className="p-4 bg-muted/30 rounded-2xl border border-border grid grid-cols-1 md:grid-cols-2 gap-4 animate-in slide-in-from-top-2">
-          <div>
-            <label className="block text-sm font-medium text-foreground mb-2">カテゴリー</label>
-            <select 
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg border border-border bg-background outline-none focus:border-primary"
-            >
-              <option value="">すべて</option>
-              {categories?.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-foreground mb-2">産地</label>
-            <select 
-              value={origin}
-              onChange={(e) => setOrigin(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg border border-border bg-background outline-none focus:border-primary"
-            >
-              <option value="">すべて</option>
-              {origins?.map(o => <option key={o} value={o}>{o}</option>)}
-            </select>
-          </div>
-        </div>
-      )}
 
       {isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1,2,3,4,5,6].map(i => (
+          {[1, 2, 3, 4, 5, 6].map((i) => (
             <div key={i} className="bg-muted/20 animate-pulse rounded-2xl h-72" />
           ))}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {chocolates?.map(choco => (
+          {filtered.map((choco) => (
             <ChocolateCard key={choco.id} chocolate={choco} />
           ))}
-          {chocolates?.length === 0 && (
+          {filtered.length === 0 && (
             <div className="col-span-full py-20 text-center text-muted-foreground">
               見つかりませんでした。別の条件をお試しください。
             </div>
@@ -100,21 +166,28 @@ export default function SearchPage() {
         </div>
       )}
 
-      {/* Compare Floating Action Bar */}
-      <div className={cn(
-        "fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-40 transition-all duration-300",
-        compareIds.length > 0 ? "translate-y-0 opacity-100" : "translate-y-20 opacity-0 pointer-events-none"
-      )}>
-        <div className="bg-foreground text-background px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-6">
+      <div
+        className={cn(
+          "fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-40 transition-all duration-300",
+          compareIds.length > 0
+            ? "translate-y-0 opacity-100"
+            : "translate-y-20 opacity-0 pointer-events-none"
+        )}
+      >
+        <div className="bg-primary text-primary-foreground px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-6">
           <div className="flex flex-col">
             <span className="text-sm font-medium">{compareIds.length}件選択中</span>
-            <span className="text-xs text-background/70">最大3件まで比較可能</span>
+            <span className="text-xs opacity-70">最大3件まで比較可能</span>
           </div>
           <div className="flex gap-2">
-            <Button variant="ghost" className="text-background hover:text-white hover:bg-white/20" onClick={clearCompare}>
+            <Button
+              variant="ghost"
+              className="text-primary-foreground hover:bg-primary-foreground/10"
+              onClick={clearCompare}
+            >
               クリア
             </Button>
-            <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
+            <Button asChild className="bg-background text-foreground hover:bg-background/90">
               <Link href={`/compare?ids=${compareIds.join(",")}`}>
                 <ArrowRightLeft className="w-4 h-4 mr-2" /> 比較する
               </Link>
