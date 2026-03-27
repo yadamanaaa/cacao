@@ -8,17 +8,13 @@
 
 export interface CreateChocolateReviewBody {
   rating: number;
-  meltSpeed: number;
-  sweetnessWeight: number;
-  temperatureChange: number;
-  moistureLevel: number;
+  sweetness: number;
+  bitterness: number;
   textures: string[];
   /** @nullable */
   acidType?: string | null;
-  /** @nullable */
-  bitterType?: string | null;
-  /** @nullable */
-  sweetType?: string | null;
+  fillings: string[];
+  pairingDrinks: string[];
   /** @nullable */
   comment?: string | null;
 }

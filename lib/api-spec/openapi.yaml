@@ -543,13 +543,9 @@ components:
           type: integer
         rating:
           type: integer
-        meltSpeed:
+        sweetness:
           type: integer
-        sweetnessWeight:
-          type: integer
-        temperatureChange:
-          type: integer
-        moistureLevel:
+        bitterness:
           type: integer
         textures:
           type: array
@@ -557,10 +553,14 @@ components:
             type: string
         acidType:
           type: ["string", "null"]
-        bitterType:
-          type: ["string", "null"]
-        sweetType:
-          type: ["string", "null"]
+        fillings:
+          type: array
+          items:
+            type: string
+        pairingDrinks:
+          type: array
+          items:
+            type: string
         comment:
           type: ["string", "null"]
         createdAt:
@@ -570,24 +570,20 @@ components:
         - id
         - chocolateId
         - rating
-        - meltSpeed
-        - sweetnessWeight
-        - temperatureChange
-        - moistureLevel
+        - sweetness
+        - bitterness
         - textures
+        - fillings
+        - pairingDrinks
         - createdAt
     CreateChocolateReviewBody:
       type: object
       properties:
         rating:
           type: integer
-        meltSpeed:
+        sweetness:
           type: integer
-        sweetnessWeight:
-          type: integer
-        temperatureChange:
-          type: integer
-        moistureLevel:
+        bitterness:
           type: integer
         textures:
           type: array
@@ -595,16 +591,20 @@ components:
             type: string
         acidType:
           type: ["string", "null"]
-        bitterType:
-          type: ["string", "null"]
-        sweetType:
-          type: ["string", "null"]
+        fillings:
+          type: array
+          items:
+            type: string
+        pairingDrinks:
+          type: array
+          items:
+            type: string
         comment:
           type: ["string", "null"]
       required:
         - rating
-        - meltSpeed
-        - sweetnessWeight
-        - temperatureChange
-        - moistureLevel
+        - sweetness
+        - bitterness
         - textures
+        - fillings
+        - pairingDrinks

@@ -49,7 +49,7 @@ A Japanese-language chocolate recommendation and collection app with 4 main page
 ### Database Tables
 - `chocolates` - Chocolate catalog (name, brand, category, origin, cacao%, flavorProfile, description, brandStory, imageUrl, price, moodTags, sceneTags, pairingTags, shape, ingredients, salesChannel, method, certifications, **sweetnessLevel** (1-5), **bitternessLevel** (1-5))
 - `chocolate_logs` - User's eaten/wishlist records with ratings, notes, and **purchasePlace**
-- `chocolate_reviews` - Sensory evaluation reviews (rating, meltSpeed, sweetnessWeight, temperatureChange, moistureLevel, textures, acidType, bitterType, sweetType, comment)
+- `chocolate_reviews` - Sensory evaluation reviews (rating, sweetness, bitterness, textures, acidType, fillings, pairingDrinks, comment)
 
 ### API Endpoints
 - `GET /api/chocolates` - List/search chocolates (params: q, category, origin, brand, minCacao, maxCacao, sweetnessLevel)

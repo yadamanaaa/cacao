@@ -327,14 +327,12 @@ export const ListChocolateReviewsResponseItem = zod.object({
   id: zod.number(),
   chocolateId: zod.number(),
   rating: zod.number(),
-  meltSpeed: zod.number(),
-  sweetnessWeight: zod.number(),
-  temperatureChange: zod.number(),
-  moistureLevel: zod.number(),
+  sweetness: zod.number(),
+  bitterness: zod.number(),
   textures: zod.array(zod.string()),
   acidType: zod.string().nullish(),
-  bitterType: zod.string().nullish(),
-  sweetType: zod.string().nullish(),
+  fillings: zod.array(zod.string()),
+  pairingDrinks: zod.array(zod.string()),
   comment: zod.string().nullish(),
   createdAt: zod.date(),
 });
@@ -351,14 +349,12 @@ export const CreateChocolateReviewParams = zod.object({
 
 export const CreateChocolateReviewBody = zod.object({
   rating: zod.number(),
-  meltSpeed: zod.number(),
-  sweetnessWeight: zod.number(),
-  temperatureChange: zod.number(),
-  moistureLevel: zod.number(),
+  sweetness: zod.number(),
+  bitterness: zod.number(),
   textures: zod.array(zod.string()),
   acidType: zod.string().nullish(),
-  bitterType: zod.string().nullish(),
-  sweetType: zod.string().nullish(),
+  fillings: zod.array(zod.string()),
+  pairingDrinks: zod.array(zod.string()),
   comment: zod.string().nullish(),
 });
 

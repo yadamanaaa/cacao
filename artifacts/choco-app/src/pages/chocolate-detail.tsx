@@ -1,133 +1,16 @@
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { useRoute } from "wouter";
-import { ArrowLeft, Heart, Star, MapPin, Percent, Info } from "lucide-react";
+import { ArrowLeft, Heart, Star } from "lucide-react";
 import {
   useGetChocolate,
   useCreateChocolateLog,
   useListChocolateReviews,
-  useCreateChocolateReview,
   getListChocolateLogsQueryKey,
-  getListChocolateReviewsQueryKey,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
-
-const TEXTURES = ["パリッ", "カリカリ", "ねっとり", "ザクザク", "なめらか"];
-const ACID_TYPES = ["ベリー系", "柑橘系", "発酵系", "ほぼなし"];
-const BITTER_TYPES = ["ドライ", "コク系", "焦げ感", "ほぼなし"];
-const SWEET_TYPES = ["砂糖系", "きび糖系", "はちみつ系", "後残り"];
-
-function SensorySlider({
-  label,
-  leftLabel,
-  rightLabel,
-  value,
-  onChange,
-}: {
-  label: string;
-  leftLabel: string;
-  rightLabel: string;
-  value: number;
-  onChange: (v: number) => void;
-}) {
-  return (
-    <div className="space-y-2">
-      <p className="text-sm font-bold text-foreground">{label}</p>
-      <div className="flex items-center gap-3">
-        <span className="text-xs text-muted-foreground w-16 text-right shrink-0">{leftLabel}</span>
-        <input
-          type="range"
-          min={1}
-          max={5}
-          value={value}
-          onChange={(e) => onChange(Number(e.target.value))}
-          className="flex-1 h-1 appearance-none bg-border rounded-full accent-primary cursor-pointer [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-md"
-        />
-        <span className="text-xs text-muted-foreground w-16 shrink-0">{rightLabel}</span>
-      </div>
-    </div>
-  );
-}
-
-function TagSelector({
-  label,
-  options,
-  selected,
-  onChange,
-  multiple = false,
-}: {
-  label: string;
-  options: string[];
-  selected: string | string[];
-  onChange: (v: string | string[]) => void;
-  multiple?: boolean;
-}) {
-  const isSelected = (opt: string) =>
-    multiple ? (selected as string[]).includes(opt) : selected === opt;
-
-  const handleClick = (opt: string) => {
-    if (multiple) {
-      const arr = selected as string[];
-      onChange(arr.includes(opt) ? arr.filter((x) => x !== opt) : [...arr, opt]);
-    } else {
-      onChange(selected === opt ? "" : opt);
-    }
-  };
-
-  return (
-    <div className="space-y-2">
-      <p className="text-sm font-bold text-foreground">
-        {label}
-        {multiple && <span className="text-xs font-normal text-muted-foreground ml-1">（複数可）</span>}
-      </p>
-      <div className="flex flex-wrap gap-2">
-        {options.map((opt) => (
-          <button
-            key={opt}
-            onClick={() => handleClick(opt)}
-            className={`px-4 py-1.5 text-sm rounded-full border transition-all ${
-              isSelected(opt)
-                ? "border-primary bg-primary/10 text-primary font-medium"
-                : "border-border bg-background text-muted-foreground hover:border-primary/30"
-            }`}
-          >
-            {opt}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function SensoryAverageBar({
-  label,
-  leftLabel,
-  rightLabel,
-  value,
-}: {
-  label: string;
-  leftLabel: string;
-  rightLabel: string;
-  value: number;
-}) {
-  const percent = ((value - 1) / 4) * 100;
-  return (
-    <div className="space-y-1">
-      <p className="text-xs font-medium text-foreground">{label}</p>
-      <div className="flex items-center gap-2">
-        <span className="text-[10px] text-muted-foreground w-12 text-right shrink-0">{leftLabel}</span>
-        <div className="flex-1 h-1.5 bg-border rounded-full relative">
-          <div
-            className="absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-primary rounded-full shadow-sm"
-            style={{ left: `${percent}%`, transform: `translate(-50%, -50%)` }}
-          />
-        </div>
-        <span className="text-[10px] text-muted-foreground w-12 shrink-0">{rightLabel}</span>
-      </div>
-    </div>
-  );
-}
+import { ReviewForm, SensoryAverageBar } from "@/components/review-form";
 
 export default function ChocolateDetailPage() {
   const [match, params] = useRoute("/chocolate/:id");
@@ -136,31 +19,17 @@ export default function ChocolateDetailPage() {
   const { data: chocolate, isLoading, isError } = useGetChocolate(id);
   const { data: reviews } = useListChocolateReviews(id);
   const addLogMutation = useCreateChocolateLog();
-  const addReviewMutation = useCreateChocolateReview();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const [rating, setRating] = useState(0);
-  const [meltSpeed, setMeltSpeed] = useState(3);
-  const [sweetnessWeight, setSweetnessWeight] = useState(3);
-  const [temperatureChange, setTemperatureChange] = useState(3);
-  const [moistureLevel, setMoistureLevel] = useState(3);
-  const [textures, setTextures] = useState<string[]>([]);
-  const [acidType, setAcidType] = useState("");
-  const [bitterType, setBitterType] = useState("");
-  const [sweetType, setSweetType] = useState("");
-  const [comment, setComment] = useState("");
-
   const avg = useMemo(() => {
     if (!reviews || reviews.length === 0) return null;
-    const sum = (key: "meltSpeed" | "sweetnessWeight" | "temperatureChange" | "moistureLevel" | "rating") =>
+    const sum = (key: "sweetness" | "bitterness" | "rating") =>
       reviews.reduce((a, r) => a + r[key], 0) / reviews.length;
     return {
       rating: sum("rating"),
-      meltSpeed: sum("meltSpeed"),
-      sweetnessWeight: sum("sweetnessWeight"),
-      temperatureChange: sum("temperatureChange"),
-      moistureLevel: sum("moistureLevel"),
+      sweetness: sum("sweetness"),
+      bitterness: sum("bitterness"),
     };
   }, [reviews]);
 
@@ -178,46 +47,6 @@ export default function ChocolateDetailPage() {
             title: type === "eaten" ? "食べた！に追加しました" : "食べたいリストに追加しました",
             description: "マイリストに保存されました。",
           });
-        },
-      }
-    );
-  };
-
-  const handleSubmitReview = () => {
-    if (rating === 0) {
-      toast({ title: "総合評価を選んでください", variant: "destructive" });
-      return;
-    }
-    addReviewMutation.mutate(
-      {
-        id,
-        data: {
-          rating,
-          meltSpeed,
-          sweetnessWeight,
-          temperatureChange,
-          moistureLevel,
-          textures,
-          acidType: acidType || null,
-          bitterType: bitterType || null,
-          sweetType: sweetType || null,
-          comment: comment || null,
-        },
-      },
-      {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getListChocolateReviewsQueryKey(id) });
-          toast({ title: "レビューを投稿しました！" });
-          setRating(0);
-          setMeltSpeed(3);
-          setSweetnessWeight(3);
-          setTemperatureChange(3);
-          setMoistureLevel(3);
-          setTextures([]);
-          setAcidType("");
-          setBitterType("");
-          setSweetType("");
-          setComment("");
         },
       }
     );
@@ -327,10 +156,8 @@ export default function ChocolateDetailPage() {
                 {avg.rating.toFixed(1)} ({reviews!.length}件)
               </span>
             </div>
-            <SensoryAverageBar label="口溶け速度" leftLabel="ゆっくり" rightLabel="すぐ" value={avg.meltSpeed} />
-            <SensoryAverageBar label="甘さの質（重さ）" leftLabel="軽い" rightLabel="重い" value={avg.sweetnessWeight} />
-            <SensoryAverageBar label="温度変化による味変" leftLabel="変わらない" rightLabel="大きく変わる" value={avg.temperatureChange} />
-            <SensoryAverageBar label="水分量感覚" leftLabel="ドライ" rightLabel="ジューシー" value={avg.moistureLevel} />
+            <SensoryAverageBar label="甘さ" leftLabel="控えめ" rightLabel="しっかり" value={avg.sweetness} />
+            <SensoryAverageBar label="苦み" leftLabel="控えめ" rightLabel="しっかり" value={avg.bitterness} />
           </div>
         ) : (
           <p className="mt-6 text-muted-foreground bg-secondary/10 p-4 rounded-2xl border border-secondary/20">
@@ -341,55 +168,8 @@ export default function ChocolateDetailPage() {
 
       <section className="mb-10">
         <SectionHeader label="YOUR REVIEW" sub="あなたの評価を投稿" />
-        <div className="mt-6 bg-card border border-border rounded-2xl p-6 space-y-6">
-          <h3 className="font-serif text-xl font-bold">このチョコレートを評価する</h3>
-
-          <div>
-            <p className="text-sm font-bold text-foreground mb-2">総合評価</p>
-            <div className="flex gap-1">
-              {[1, 2, 3, 4, 5].map((s) => (
-                <button key={s} onClick={() => setRating(s)}>
-                  <Star
-                    className={`w-8 h-8 transition-colors ${
-                      s <= rating ? "fill-accent text-accent" : "text-muted hover:text-accent/50"
-                    }`}
-                  />
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="border-t border-border pt-6 space-y-5">
-            <SensorySlider label="口溶け速度" leftLabel="ゆっくり" rightLabel="すぐ" value={meltSpeed} onChange={setMeltSpeed} />
-            <SensorySlider label="甘さの質（重さ）" leftLabel="軽い" rightLabel="重い" value={sweetnessWeight} onChange={setSweetnessWeight} />
-            <SensorySlider label="温度変化による味変" leftLabel="変わらない" rightLabel="大きく変わる" value={temperatureChange} onChange={setTemperatureChange} />
-            <SensorySlider label="水分量感覚" leftLabel="ドライ" rightLabel="ジューシー" value={moistureLevel} onChange={setMoistureLevel} />
-          </div>
-
-          <div className="border-t border-border pt-6 space-y-5">
-            <TagSelector label="テクスチャ" options={TEXTURES} selected={textures} onChange={(v) => setTextures(v as string[])} multiple />
-            <TagSelector label="酸味のタイプ" options={ACID_TYPES} selected={acidType} onChange={(v) => setAcidType(v as string)} />
-            <TagSelector label="苦味の質" options={BITTER_TYPES} selected={bitterType} onChange={(v) => setBitterType(v as string)} />
-            <TagSelector label="甘味の種類" options={SWEET_TYPES} selected={sweetType} onChange={(v) => setSweetType(v as string)} />
-          </div>
-
-          <div className="border-t border-border pt-6">
-            <p className="text-sm font-bold text-foreground mb-2">一言コメント（任意）</p>
-            <textarea
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              placeholder="食べたシーン、香り、余韻...なんでも"
-              className="w-full px-4 py-3 rounded-xl bg-card border-2 border-border focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all outline-none min-h-[100px] resize-y"
-            />
-          </div>
-
-          <Button
-            className="w-full rounded-2xl py-6 text-base font-bold"
-            onClick={handleSubmitReview}
-            disabled={addReviewMutation.isPending}
-          >
-            レビューを投稿する →
-          </Button>
+        <div className="mt-6">
+          <ReviewForm chocolateId={id} />
         </div>
       </section>
     </div>
