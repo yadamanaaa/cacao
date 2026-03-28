@@ -47,21 +47,38 @@ A Japanese-language chocolate recommendation and collection app with 4 main page
 4. **診断 (/diagnosis)** - Personality & mood/condition diagnosis with expanded questions (甘さ好み, 予算感度, 食感好み, ブランド志向)
 
 ### Database Tables
+- `users` - User accounts (email unique, passwordHash, nickname, ageGroup, gender, chocoFrequency, chocoScenes[], flavorPreferences[], avgPurchasePrice, favoriteBrands, createdAt, updatedAt)
 - `chocolates` - Chocolate catalog (name, brand, category, origin, cacao%, flavorProfile, description, brandStory, imageUrl, price, moodTags, sceneTags, pairingTags, shape, ingredients, salesChannel, method, certifications, **sweetnessLevel** (1-5), **bitternessLevel** (1-5))
-- `chocolate_logs` - User's eaten/wishlist records with ratings, notes, **purchasePlace**, **shopName**, **shopPlaceId**, **shopLat** (real), **shopLng** (real)
-- `chocolate_reviews` - Sensory evaluation reviews (rating, sweetness, bitterness, textures, acidType, fillings, pairingDrinks, comment, **logId** FK→chocolate_logs with onDelete SET NULL, **reviewedAt** timestamp)
+- `chocolate_logs` - User's eaten/wishlist records with ratings, notes, **purchasePlace**, **shopName**, **shopPlaceId**, **shopLat** (real), **shopLng** (real), **userId** FK→users (onDelete CASCADE)
+- `chocolate_reviews` - Sensory evaluation reviews (rating, sweetness, bitterness, textures, acidType, fillings, pairingDrinks, comment, **logId** FK→chocolate_logs with onDelete SET NULL, **reviewedAt** timestamp, **userId** FK→users onDelete CASCADE)
+- `session` - express-session store (connect-pg-simple)
+
+### Authentication
+- Session-based auth with express-session + connect-pg-simple (cookie: `cacaolog.sid`)
+- Password hashing: Node.js crypto.scrypt with random salt
+- SESSION_SECRET env var required in production (fails fast if missing)
+- 2-step registration: STEP1 (email/password/nickname/ageGroup/gender required), STEP2 (chocoFrequency/scenes/flavors/price/brands optional)
+- Login with "remember me" (extends session to 30 days)
+- Route guards: RequireAuth redirects to /login; GuestOnly redirects logged-in users to /
+- All data routes (logs, reviews) require auth and filter by userId
+- Custom fetch sends credentials: "include" by default for cookie-based auth
 
 ### API Endpoints
+- `POST /api/auth/register` - 2-step registration (STEP1+STEP2 fields)
+- `POST /api/auth/login` - Login with email/password/rememberMe
+- `POST /api/auth/logout` - Logout (destroy session)
+- `GET /api/auth/me` - Get current user profile
+- `PATCH /api/auth/profile` - Update profile fields + optional password change
 - `GET /api/chocolates` - List/search chocolates (params: q, category, origin, brand, minCacao, maxCacao, sweetnessLevel)
 - `GET /api/chocolates/:id` - Get chocolate detail
 - `POST /api/chocolates/compare` - Compare chocolates by IDs
 - `POST /api/recommend` - Get recommendations based on mood/scene/pairing/freeText
-- `GET /api/chocolate-logs` - List user logs (param: type=eaten|wishlist)
-- `POST /api/chocolate-logs` - Create log entry
-- `PATCH /api/chocolate-logs/:id` - Update log entry (type, rating, note, purchasePlace)
-- `DELETE /api/chocolate-logs/:id` - Delete log entry
+- `GET /api/chocolate-logs` - List user logs (param: type=eaten|wishlist) [auth required, userId filtered]
+- `POST /api/chocolate-logs` - Create log entry [auth required]
+- `PATCH /api/chocolate-logs/:id` - Update log entry [auth required, userId ownership]
+- `DELETE /api/chocolate-logs/:id` - Delete log entry [auth required, userId ownership]
 - `GET /api/chocolates/:id/reviews` - List reviews for a chocolate
-- `POST /api/chocolates/:id/reviews` - Submit a sensory review
+- `POST /api/chocolates/:id/reviews` - Submit a sensory review [auth required, logId ownership check]
 - `POST /api/diagnosis` - Get personality/mood diagnosis
 - `GET /api/places/autocomplete` - Google Places proxy (returns [] if no API key)
 - `GET /api/places/:placeId` - Place detail (name, coords)
@@ -77,7 +94,8 @@ A Japanese-language chocolate recommendation and collection app with 4 main page
 ### Design
 - Dark warm chocolate-brown theme: background hsl(20,15%,8%), primary hsl(32,60%,50%) warm gold, cards hsl(22,15%,12%)
 - All UI text in Japanese
-- Tab icons: Sparkles (おすすめ), Library (図鑑), Heart (マイリスト), BookOpen (診断)
+- Tab icons: Sparkles (おすすめ), Library (図鑑), Heart (マイリスト), BookOpen (診断), User (マイページ)
+- Auth pages: /login (ログイン), /register (新規登録 with 2-step flow), /mypage (マイページ with profile edit)
 
 ### Consumer Survey Insights (driving feature priorities)
 - Top priorities: 価格(74%), ブランド(56%), 限定性(41%), 甘さ(48%), カカオ%(44%), 口溶け・食感(41%)

@@ -1,17 +1,21 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Layout } from "@/components/layout";
 import { CompareProvider } from "@/hooks/use-compare-store";
+import { AuthProvider, useAuth } from "@/hooks/use-auth";
+import { type ReactNode } from "react";
 
-// Pages
 import Home from "@/pages/home";
 import SearchPage from "@/pages/search";
 import ComparePage from "@/pages/compare";
 import ChocolateDetailPage from "@/pages/chocolate-detail";
 import CollectionPage from "@/pages/collection";
 import DiagnosisPage from "@/pages/diagnosis";
+import LoginPage from "@/pages/login";
+import RegisterPage from "@/pages/register";
+import MyPage from "@/pages/mypage";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -23,16 +27,33 @@ const queryClient = new QueryClient({
   },
 });
 
+function RequireAuth({ children }: { children: ReactNode }) {
+  const { user, isLoading } = useAuth();
+  if (isLoading) return <div className="py-20 text-center text-muted-foreground">読み込み中...</div>;
+  if (!user) return <Redirect to="/login" />;
+  return <>{children}</>;
+}
+
+function GuestOnly({ children }: { children: ReactNode }) {
+  const { user, isLoading } = useAuth();
+  if (isLoading) return <div className="py-20 text-center text-muted-foreground">読み込み中...</div>;
+  if (user) return <Redirect to="/" />;
+  return <>{children}</>;
+}
+
 function Router() {
   return (
     <Layout>
       <Switch>
-        <Route path="/" component={Home} />
-        <Route path="/search" component={SearchPage} />
-        <Route path="/compare" component={ComparePage} />
-        <Route path="/chocolate/:id" component={ChocolateDetailPage} />
-        <Route path="/collection" component={CollectionPage} />
-        <Route path="/diagnosis" component={DiagnosisPage} />
+        <Route path="/login">{() => <GuestOnly><LoginPage /></GuestOnly>}</Route>
+        <Route path="/register">{() => <GuestOnly><RegisterPage /></GuestOnly>}</Route>
+        <Route path="/">{() => <RequireAuth><Home /></RequireAuth>}</Route>
+        <Route path="/search">{() => <RequireAuth><SearchPage /></RequireAuth>}</Route>
+        <Route path="/compare">{() => <RequireAuth><ComparePage /></RequireAuth>}</Route>
+        <Route path="/chocolate/:id">{() => <RequireAuth><ChocolateDetailPage /></RequireAuth>}</Route>
+        <Route path="/collection">{() => <RequireAuth><CollectionPage /></RequireAuth>}</Route>
+        <Route path="/diagnosis">{() => <RequireAuth><DiagnosisPage /></RequireAuth>}</Route>
+        <Route path="/mypage">{() => <RequireAuth><MyPage /></RequireAuth>}</Route>
         <Route component={NotFound} />
       </Switch>
     </Layout>
@@ -42,14 +63,16 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <CompareProvider>
-        <TooltipProvider>
-          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            <Router />
-          </WouterRouter>
-          <Toaster />
-        </TooltipProvider>
-      </CompareProvider>
+      <AuthProvider>
+        <CompareProvider>
+          <TooltipProvider>
+            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+              <Router />
+            </WouterRouter>
+            <Toaster />
+          </TooltipProvider>
+        </CompareProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

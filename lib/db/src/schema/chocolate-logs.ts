@@ -2,9 +2,11 @@ import { pgTable, text, serial, integer, real, timestamp } from "drizzle-orm/pg-
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { chocolatesTable } from "./chocolates";
+import { usersTable } from "./users";
 
 export const chocolateLogsTable = pgTable("chocolate_logs", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => usersTable.id, { onDelete: "cascade" }),
   chocolateId: integer("chocolate_id").notNull().references(() => chocolatesTable.id),
   type: text("type").notNull(),
   rating: integer("rating"),

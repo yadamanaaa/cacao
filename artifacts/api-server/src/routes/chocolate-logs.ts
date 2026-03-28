@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { db, chocolateLogsTable, chocolatesTable } from "@workspace/db";
 import {
   ListChocolateLogsQueryParams,
@@ -10,17 +10,24 @@ import {
   UpdateChocolateLogBody,
   UpdateChocolateLogResponse,
 } from "@workspace/api-zod";
+import { requireAuth } from "../middleware/auth";
 
 const router: IRouter = Router();
 
-router.get("/chocolate-logs", async (req, res): Promise<void> => {
+router.get("/chocolate-logs", requireAuth, async (req, res): Promise<void> => {
+  const userId = (req as any).userId;
   const params = ListChocolateLogsQueryParams.safeParse(req.query);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
     return;
   }
 
-  let query = db
+  const conditions = [eq(chocolateLogsTable.userId, userId)];
+  if (params.data.type) {
+    conditions.push(eq(chocolateLogsTable.type, params.data.type));
+  }
+
+  const logs = await db
     .select({
       id: chocolateLogsTable.id,
       chocolateId: chocolateLogsTable.chocolateId,
@@ -59,17 +66,14 @@ router.get("/chocolate-logs", async (req, res): Promise<void> => {
     })
     .from(chocolateLogsTable)
     .innerJoin(chocolatesTable, eq(chocolateLogsTable.chocolateId, chocolatesTable.id))
+    .where(and(...conditions))
     .orderBy(chocolateLogsTable.createdAt);
 
-  if (params.data.type) {
-    query = query.where(eq(chocolateLogsTable.type, params.data.type)) as typeof query;
-  }
-
-  const logs = await query;
   res.json(ListChocolateLogsResponse.parse(logs));
 });
 
-router.post("/chocolate-logs", async (req, res): Promise<void> => {
+router.post("/chocolate-logs", requireAuth, async (req, res): Promise<void> => {
+  const userId = (req as any).userId;
   const parsed = CreateChocolateLogBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -88,7 +92,7 @@ router.post("/chocolate-logs", async (req, res): Promise<void> => {
 
   const [log] = await db
     .insert(chocolateLogsTable)
-    .values(parsed.data)
+    .values({ ...parsed.data, userId })
     .returning();
 
   res.status(201).json({
@@ -97,7 +101,8 @@ router.post("/chocolate-logs", async (req, res): Promise<void> => {
   });
 });
 
-router.patch("/chocolate-logs/:id", async (req, res): Promise<void> => {
+router.patch("/chocolate-logs/:id", requireAuth, async (req, res): Promise<void> => {
+  const userId = (req as any).userId;
   const raw = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   const params = UpdateChocolateLogParams.safeParse({ id: raw });
   if (!params.success) {
@@ -114,7 +119,7 @@ router.patch("/chocolate-logs/:id", async (req, res): Promise<void> => {
   const [log] = await db
     .update(chocolateLogsTable)
     .set(parsed.data)
-    .where(eq(chocolateLogsTable.id, params.data.id))
+    .where(and(eq(chocolateLogsTable.id, params.data.id), eq(chocolateLogsTable.userId, userId)))
     .returning();
 
   if (!log) {
@@ -130,7 +135,8 @@ router.patch("/chocolate-logs/:id", async (req, res): Promise<void> => {
   res.json(UpdateChocolateLogResponse.parse({ ...log, chocolate }));
 });
 
-router.delete("/chocolate-logs/:id", async (req, res): Promise<void> => {
+router.delete("/chocolate-logs/:id", requireAuth, async (req, res): Promise<void> => {
+  const userId = (req as any).userId;
   const raw = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   const params = DeleteChocolateLogParams.safeParse({ id: raw });
   if (!params.success) {
@@ -140,7 +146,7 @@ router.delete("/chocolate-logs/:id", async (req, res): Promise<void> => {
 
   const [log] = await db
     .delete(chocolateLogsTable)
-    .where(eq(chocolateLogsTable.id, params.data.id))
+    .where(and(eq(chocolateLogsTable.id, params.data.id), eq(chocolateLogsTable.userId, userId)))
     .returning();
 
   if (!log) {

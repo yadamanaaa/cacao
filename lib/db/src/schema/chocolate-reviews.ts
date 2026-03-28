@@ -3,9 +3,11 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { chocolatesTable } from "./chocolates";
 import { chocolateLogsTable } from "./chocolate-logs";
+import { usersTable } from "./users";
 
 export const chocolateReviewsTable = pgTable("chocolate_reviews", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => usersTable.id, { onDelete: "cascade" }),
   chocolateId: integer("chocolate_id").notNull().references(() => chocolatesTable.id),
   logId: integer("log_id").references(() => chocolateLogsTable.id, { onDelete: "set null" }),
   rating: integer("rating").notNull(),

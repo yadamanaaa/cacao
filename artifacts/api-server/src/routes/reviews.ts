@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db, chocolateReviewsTable, chocolateLogsTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
+import { requireAuth } from "../middleware/auth";
 
 interface CreateReviewInput {
   logId?: number | null;
@@ -58,7 +59,8 @@ router.get("/chocolates/:id/reviews", async (req, res): Promise<void> => {
   res.json(reviews);
 });
 
-router.post("/chocolates/:id/reviews", async (req, res): Promise<void> => {
+router.post("/chocolates/:id/reviews", requireAuth, async (req, res): Promise<void> => {
+  const userId = (req as any).userId;
   const chocolateId = parseInt(req.params.id, 10);
   if (isNaN(chocolateId)) {
     res.status(400).json({ error: "Invalid chocolate ID" });
@@ -78,7 +80,8 @@ router.post("/chocolates/:id/reviews", async (req, res): Promise<void> => {
       .where(
         and(
           eq(chocolateLogsTable.id, parsed.data.logId),
-          eq(chocolateLogsTable.chocolateId, chocolateId)
+          eq(chocolateLogsTable.chocolateId, chocolateId),
+          eq(chocolateLogsTable.userId, userId)
         )
       );
     if (!log) {
@@ -90,6 +93,7 @@ router.post("/chocolates/:id/reviews", async (req, res): Promise<void> => {
   const [review] = await db
     .insert(chocolateReviewsTable)
     .values({
+      userId,
       chocolateId,
       logId: parsed.data.logId ?? null,
       rating: parsed.data.rating,
