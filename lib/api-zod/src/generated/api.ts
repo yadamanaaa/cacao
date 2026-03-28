@@ -176,6 +176,10 @@ export const ListChocolateLogsResponseItem = zod.object({
   rating: zod.number().nullish(),
   note: zod.string().nullish(),
   purchasePlace: zod.string().nullish(),
+  shopName: zod.string().nullish(),
+  shopPlaceId: zod.string().nullish(),
+  shopLat: zod.number().nullish(),
+  shopLng: zod.number().nullish(),
   createdAt: zod.date(),
   chocolate: zod.object({
     id: zod.number(),
@@ -214,6 +218,10 @@ export const CreateChocolateLogBody = zod.object({
   rating: zod.number().nullish(),
   note: zod.string().nullish(),
   purchasePlace: zod.string().nullish(),
+  shopName: zod.string().nullish(),
+  shopPlaceId: zod.string().nullish(),
+  shopLat: zod.number().nullish(),
+  shopLng: zod.number().nullish(),
 });
 
 /**
@@ -235,6 +243,10 @@ export const UpdateChocolateLogBody = zod.object({
   rating: zod.number().nullish(),
   note: zod.string().nullish(),
   purchasePlace: zod.string().nullish(),
+  shopName: zod.string().nullish(),
+  shopPlaceId: zod.string().nullish(),
+  shopLat: zod.number().nullish(),
+  shopLng: zod.number().nullish(),
 });
 
 export const UpdateChocolateLogResponse = zod.object({
@@ -244,6 +256,10 @@ export const UpdateChocolateLogResponse = zod.object({
   rating: zod.number().nullish(),
   note: zod.string().nullish(),
   purchasePlace: zod.string().nullish(),
+  shopName: zod.string().nullish(),
+  shopPlaceId: zod.string().nullish(),
+  shopLat: zod.number().nullish(),
+  shopLng: zod.number().nullish(),
   createdAt: zod.date(),
   chocolate: zod.object({
     id: zod.number(),
@@ -326,6 +342,7 @@ export const ListChocolateReviewsParams = zod.object({
 export const ListChocolateReviewsResponseItem = zod.object({
   id: zod.number(),
   chocolateId: zod.number(),
+  logId: zod.number().nullish(),
   rating: zod.number(),
   sweetness: zod.number(),
   bitterness: zod.number(),
@@ -334,6 +351,7 @@ export const ListChocolateReviewsResponseItem = zod.object({
   fillings: zod.array(zod.string()),
   pairingDrinks: zod.array(zod.string()),
   comment: zod.string().nullish(),
+  reviewedAt: zod.date(),
   createdAt: zod.date(),
 });
 export const ListChocolateReviewsResponse = zod.array(
@@ -348,14 +366,47 @@ export const CreateChocolateReviewParams = zod.object({
 });
 
 export const CreateChocolateReviewBody = zod.object({
+  logId: zod.number().nullish(),
   rating: zod.number(),
   sweetness: zod.number(),
   bitterness: zod.number(),
   textures: zod.array(zod.string()),
   acidType: zod.string().nullish(),
+  reviewedAt: zod.date().optional(),
   fillings: zod.array(zod.string()),
   pairingDrinks: zod.array(zod.string()),
   comment: zod.string().nullish(),
+});
+
+/**
+ * @summary Google Places autocomplete proxy
+ */
+export const PlacesAutocompleteQueryParams = zod.object({
+  input: zod.coerce.string().describe("Search input text"),
+});
+
+export const PlacesAutocompleteResponseItem = zod.object({
+  placeId: zod.string(),
+  name: zod.string(),
+  address: zod.string(),
+});
+export const PlacesAutocompleteResponse = zod.array(
+  PlacesAutocompleteResponseItem,
+);
+
+/**
+ * @summary Get place details (name, coordinates)
+ */
+export const GetPlaceDetailParams = zod.object({
+  placeId: zod.coerce.string(),
+});
+
+export const GetPlaceDetailResponse = zod.object({
+  placeId: zod.string(),
+  name: zod.string(),
+  address: zod.string(),
+  lat: zod.number(),
+  lng: zod.number(),
 });
 
 /**

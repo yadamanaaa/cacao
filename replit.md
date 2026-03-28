@@ -48,8 +48,8 @@ A Japanese-language chocolate recommendation and collection app with 4 main page
 
 ### Database Tables
 - `chocolates` - Chocolate catalog (name, brand, category, origin, cacao%, flavorProfile, description, brandStory, imageUrl, price, moodTags, sceneTags, pairingTags, shape, ingredients, salesChannel, method, certifications, **sweetnessLevel** (1-5), **bitternessLevel** (1-5))
-- `chocolate_logs` - User's eaten/wishlist records with ratings, notes, and **purchasePlace**
-- `chocolate_reviews` - Sensory evaluation reviews (rating, sweetness, bitterness, textures, acidType, fillings, pairingDrinks, comment)
+- `chocolate_logs` - User's eaten/wishlist records with ratings, notes, **purchasePlace**, **shopName**, **shopPlaceId**, **shopLat** (real), **shopLng** (real)
+- `chocolate_reviews` - Sensory evaluation reviews (rating, sweetness, bitterness, textures, acidType, fillings, pairingDrinks, comment, **logId** FK→chocolate_logs with onDelete SET NULL, **reviewedAt** timestamp)
 
 ### API Endpoints
 - `GET /api/chocolates` - List/search chocolates (params: q, category, origin, brand, minCacao, maxCacao, sweetnessLevel)
@@ -63,6 +63,8 @@ A Japanese-language chocolate recommendation and collection app with 4 main page
 - `GET /api/chocolates/:id/reviews` - List reviews for a chocolate
 - `POST /api/chocolates/:id/reviews` - Submit a sensory review
 - `POST /api/diagnosis` - Get personality/mood diagnosis
+- `GET /api/places/autocomplete` - Google Places proxy (returns [] if no API key)
+- `GET /api/places/:placeId` - Place detail (name, coords)
 - `GET /api/brands` - List distinct brands
 - `GET /api/categories` - List categories
 - `GET /api/origins` - List origins
@@ -104,7 +106,7 @@ Express 5 API server with routes for chocolates, logs, recommendations, and diag
 
 ### `artifacts/choco-app` (`@workspace/choco-app`)
 
-React + Vite frontend with wouter routing, React Query for data fetching, Tailwind CSS + shadcn/ui for styling. Uses framer-motion for animations.
+React + Vite frontend with wouter routing, React Query for data fetching, Tailwind CSS + shadcn/ui for styling. Uses framer-motion for animations. Includes ShopPicker component for Google Places autocomplete (gracefully handles missing API key) and ReviewForm with logId linking + reviewedAt date picker.
 
 ### `lib/db` (`@workspace/db`)
 

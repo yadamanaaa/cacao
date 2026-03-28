@@ -28,6 +28,10 @@ router.get("/chocolate-logs", async (req, res): Promise<void> => {
       rating: chocolateLogsTable.rating,
       note: chocolateLogsTable.note,
       purchasePlace: chocolateLogsTable.purchasePlace,
+      shopName: chocolateLogsTable.shopName,
+      shopPlaceId: chocolateLogsTable.shopPlaceId,
+      shopLat: chocolateLogsTable.shopLat,
+      shopLng: chocolateLogsTable.shopLng,
       createdAt: chocolateLogsTable.createdAt,
       chocolate: {
         id: chocolatesTable.id,

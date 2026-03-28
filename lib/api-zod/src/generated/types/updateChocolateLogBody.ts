@@ -15,4 +15,12 @@ export interface UpdateChocolateLogBody {
   note?: string | null;
   /** @nullable */
   purchasePlace?: string | null;
+  /** @nullable */
+  shopName?: string | null;
+  /** @nullable */
+  shopPlaceId?: string | null;
+  /** @nullable */
+  shopLat?: number | null;
+  /** @nullable */
+  shopLng?: number | null;
 }

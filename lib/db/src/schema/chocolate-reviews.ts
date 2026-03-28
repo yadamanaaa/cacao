@@ -2,10 +2,12 @@ import { pgTable, text, serial, integer, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { chocolatesTable } from "./chocolates";
+import { chocolateLogsTable } from "./chocolate-logs";
 
 export const chocolateReviewsTable = pgTable("chocolate_reviews", {
   id: serial("id").primaryKey(),
   chocolateId: integer("chocolate_id").notNull().references(() => chocolatesTable.id),
+  logId: integer("log_id").references(() => chocolateLogsTable.id, { onDelete: "set null" }),
   rating: integer("rating").notNull(),
   sweetness: integer("sweetness").notNull(),
   bitterness: integer("bitterness").notNull(),
@@ -14,6 +16,7 @@ export const chocolateReviewsTable = pgTable("chocolate_reviews", {
   fillings: text("fillings").array().notNull().default([]),
   pairingDrinks: text("pairing_drinks").array().notNull().default([]),
   comment: text("comment"),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }).notNull().defaultNow(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

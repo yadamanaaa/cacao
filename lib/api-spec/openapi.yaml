@@ -19,6 +19,8 @@ tags:
     description: Chocolate diagnosis operations
   - name: reviews
     description: Chocolate review operations
+  - name: places
+    description: Google Places autocomplete proxy
 paths:
   /healthz:
     get:
@@ -276,6 +278,45 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ChocolateReview"
+  /places/autocomplete:
+    get:
+      operationId: placesAutocomplete
+      tags: [places]
+      summary: Google Places autocomplete proxy
+      parameters:
+        - name: input
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Search input text
+      responses:
+        "200":
+          description: List of place predictions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlacePrediction"
+  /places/{placeId}:
+    get:
+      operationId: getPlaceDetail
+      tags: [places]
+      summary: Get place details (name, coordinates)
+      parameters:
+        - name: placeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Place detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlaceDetail"
   /categories:
     get:
       operationId: listCategories
@@ -429,6 +470,38 @@ components:
       required:
         - chocolates
         - reason
+    PlacePrediction:
+      type: object
+      properties:
+        placeId:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+      required:
+        - placeId
+        - name
+        - address
+    PlaceDetail:
+      type: object
+      properties:
+        placeId:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+      required:
+        - placeId
+        - name
+        - address
+        - lat
+        - lng
     ChocolateLog:
       type: object
       properties:
@@ -445,6 +518,14 @@ components:
           type: ["string", "null"]
         purchasePlace:
           type: ["string", "null"]
+        shopName:
+          type: ["string", "null"]
+        shopPlaceId:
+          type: ["string", "null"]
+        shopLat:
+          type: ["number", "null"]
+        shopLng:
+          type: ["number", "null"]
         createdAt:
           type: string
           format: date-time
@@ -470,6 +551,14 @@ components:
           type: ["string", "null"]
         purchasePlace:
           type: ["string", "null"]
+        shopName:
+          type: ["string", "null"]
+        shopPlaceId:
+          type: ["string", "null"]
+        shopLat:
+          type: ["number", "null"]
+        shopLng:
+          type: ["number", "null"]
       required:
         - chocolateId
         - type
@@ -485,6 +574,14 @@ components:
           type: ["string", "null"]
         purchasePlace:
           type: ["string", "null"]
+        shopName:
+          type: ["string", "null"]
+        shopPlaceId:
+          type: ["string", "null"]
+        shopLat:
+          type: ["number", "null"]
+        shopLng:
+          type: ["number", "null"]
     DiagnosisRequest:
       type: object
       properties:
@@ -541,6 +638,8 @@ components:
           type: integer
         chocolateId:
           type: integer
+        logId:
+          type: ["integer", "null"]
         rating:
           type: integer
         sweetness:
@@ -563,6 +662,9 @@ components:
             type: string
         comment:
           type: ["string", "null"]
+        reviewedAt:
+          type: string
+          format: date-time
         createdAt:
           type: string
           format: date-time
@@ -575,10 +677,13 @@ components:
         - textures
         - fillings
         - pairingDrinks
+        - reviewedAt
         - createdAt
     CreateChocolateReviewBody:
       type: object
       properties:
+        logId:
+          type: ["integer", "null"]
         rating:
           type: integer
         sweetness:
@@ -591,6 +696,9 @@ components:
             type: string
         acidType:
           type: ["string", "null"]
+        reviewedAt:
+          type: string
+          format: date-time
         fillings:
           type: array
           items:

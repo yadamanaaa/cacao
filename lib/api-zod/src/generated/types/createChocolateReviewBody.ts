@@ -7,12 +7,15 @@
  */
 
 export interface CreateChocolateReviewBody {
+  /** @nullable */
+  logId?: number | null;
   rating: number;
   sweetness: number;
   bitterness: number;
   textures: string[];
   /** @nullable */
   acidType?: string | null;
+  reviewedAt?: Date;
   fillings: string[];
   pairingDrinks: string[];
   /** @nullable */

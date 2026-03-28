@@ -178,6 +178,15 @@ export default function CollectionPage() {
                             )}
                           </div>
                         </div>
+
+                        {(log as any).shopName && (
+                          <div className="bg-secondary/30 p-3 rounded-xl border border-border flex items-start gap-3">
+                            <MapPin className="w-5 h-5 text-primary/60 mt-0.5 shrink-0" />
+                            <div className="flex-1">
+                              <p className="text-sm font-medium text-foreground/80">{(log as any).shopName}</p>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -224,6 +233,7 @@ export default function CollectionPage() {
                   </button>
                   <ReviewForm
                     chocolateId={log.chocolate.id}
+                    logId={log.id}
                     chocolateName={log.chocolate.name}
                     compact
                     onSuccess={() => setReviewingLogId(null)}

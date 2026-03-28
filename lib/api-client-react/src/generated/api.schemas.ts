@@ -57,6 +57,20 @@ export interface RecommendResponse {
   reason: string;
 }
 
+export interface PlacePrediction {
+  placeId: string;
+  name: string;
+  address: string;
+}
+
+export interface PlaceDetail {
+  placeId: string;
+  name: string;
+  address: string;
+  lat: number;
+  lng: number;
+}
+
 export type ChocolateLogType =
   (typeof ChocolateLogType)[keyof typeof ChocolateLogType];
 
@@ -75,6 +89,14 @@ export interface ChocolateLog {
   note?: string | null;
   /** @nullable */
   purchasePlace?: string | null;
+  /** @nullable */
+  shopName?: string | null;
+  /** @nullable */
+  shopPlaceId?: string | null;
+  /** @nullable */
+  shopLat?: number | null;
+  /** @nullable */
+  shopLng?: number | null;
   createdAt: string;
   chocolate: Chocolate;
 }
@@ -96,6 +118,14 @@ export interface CreateChocolateLogBody {
   note?: string | null;
   /** @nullable */
   purchasePlace?: string | null;
+  /** @nullable */
+  shopName?: string | null;
+  /** @nullable */
+  shopPlaceId?: string | null;
+  /** @nullable */
+  shopLat?: number | null;
+  /** @nullable */
+  shopLng?: number | null;
 }
 
 export type UpdateChocolateLogBodyType =
@@ -114,6 +144,14 @@ export interface UpdateChocolateLogBody {
   note?: string | null;
   /** @nullable */
   purchasePlace?: string | null;
+  /** @nullable */
+  shopName?: string | null;
+  /** @nullable */
+  shopPlaceId?: string | null;
+  /** @nullable */
+  shopLat?: number | null;
+  /** @nullable */
+  shopLng?: number | null;
 }
 
 export type DiagnosisRequestDiagnosisType =
@@ -146,6 +184,8 @@ export interface DiagnosisResponse {
 export interface ChocolateReview {
   id: number;
   chocolateId: number;
+  /** @nullable */
+  logId?: number | null;
   rating: number;
   sweetness: number;
   bitterness: number;
@@ -156,16 +196,20 @@ export interface ChocolateReview {
   pairingDrinks: string[];
   /** @nullable */
   comment?: string | null;
+  reviewedAt: string;
   createdAt: string;
 }
 
 export interface CreateChocolateReviewBody {
+  /** @nullable */
+  logId?: number | null;
   rating: number;
   sweetness: number;
   bitterness: number;
   textures: string[];
   /** @nullable */
   acidType?: string | null;
+  reviewedAt?: string;
   fillings: string[];
   pairingDrinks: string[];
   /** @nullable */
@@ -217,3 +261,10 @@ export const ListChocolateLogsType = {
   eaten: "eaten",
   wishlist: "wishlist",
 } as const;
+
+export type PlacesAutocompleteParams = {
+  /**
+   * Search input text
+   */
+  input: string;
+};

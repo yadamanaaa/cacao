@@ -9,6 +9,8 @@
 export interface ChocolateReview {
   id: number;
   chocolateId: number;
+  /** @nullable */
+  logId?: number | null;
   rating: number;
   sweetness: number;
   bitterness: number;
@@ -19,5 +21,6 @@ export interface ChocolateReview {
   pairingDrinks: string[];
   /** @nullable */
   comment?: string | null;
+  reviewedAt: Date;
   createdAt: Date;
 }

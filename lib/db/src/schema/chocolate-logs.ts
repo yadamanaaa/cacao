@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, real, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { chocolatesTable } from "./chocolates";
@@ -10,6 +10,10 @@ export const chocolateLogsTable = pgTable("chocolate_logs", {
   rating: integer("rating"),
   note: text("note"),
   purchasePlace: text("purchase_place"),
+  shopName: text("shop_name"),
+  shopPlaceId: text("shop_place_id"),
+  shopLat: real("shop_lat"),
+  shopLng: real("shop_lng"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

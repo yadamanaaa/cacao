@@ -153,12 +153,13 @@ router.post("/recommend", async (req, res): Promise<void> => {
         .limit(6);
     }
 
-    return res.json(GetRecommendationsResponse.parse({
+    res.json(GetRecommendationsResponse.parse({
       chocolates,
       reason: found
         ? `「${parsed.data.freeText}」に関連するおすすめチョコレートです。`
         : `「${parsed.data.freeText}」に関連するチョコレートは見つかりませんでしたが、おすすめをお選びしました。`,
     }));
+    return;
   } else {
     chocolates = await db
       .select()
@@ -166,10 +167,11 @@ router.post("/recommend", async (req, res): Promise<void> => {
       .orderBy(sql`RANDOM()`)
       .limit(6);
 
-    return res.json(GetRecommendationsResponse.parse({
+    res.json(GetRecommendationsResponse.parse({
       chocolates,
       reason: "今日のおすすめチョコレートをランダムにお選びしました。",
     }));
+    return;
   }
 
   if (!chocolates || chocolates.length === 0) {

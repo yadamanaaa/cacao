@@ -1,6 +1,6 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useRoute } from "wouter";
-import { ArrowLeft, Heart, Star } from "lucide-react";
+import { ArrowLeft, Heart, Star, MapPin, ChevronDown, ChevronUp } from "lucide-react";
 import {
   useGetChocolate,
   useCreateChocolateLog,
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { ReviewForm, SensoryAverageBar } from "@/components/review-form";
+import { ShopPicker } from "@/components/shop-picker";
 
 export default function ChocolateDetailPage() {
   const [match, params] = useRoute("/chocolate/:id");
@@ -21,6 +22,13 @@ export default function ChocolateDetailPage() {
   const addLogMutation = useCreateChocolateLog();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [showShopPicker, setShowShopPicker] = useState(false);
+  const [shopData, setShopData] = useState<{
+    shopName: string;
+    shopPlaceId: string;
+    shopLat: number;
+    shopLng: number;
+  } | null>(null);
 
   const avg = useMemo(() => {
     if (!reviews || reviews.length === 0) return null;
@@ -38,8 +46,15 @@ export default function ChocolateDetailPage() {
     return <div className="py-20 text-center text-destructive">チョコレートが見つかりませんでした</div>;
 
   const handleAddLog = (type: "eaten" | "wishlist") => {
+    const logData: any = { chocolateId: chocolate.id, type };
+    if (shopData && type === "eaten") {
+      logData.shopName = shopData.shopName;
+      logData.shopPlaceId = shopData.shopPlaceId;
+      logData.shopLat = shopData.shopLat;
+      logData.shopLng = shopData.shopLng;
+    }
     addLogMutation.mutate(
-      { data: { chocolateId: chocolate.id, type } },
+      { data: logData },
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getListChocolateLogsQueryKey() });
@@ -47,6 +62,8 @@ export default function ChocolateDetailPage() {
             title: type === "eaten" ? "食べた！に追加しました" : "食べたいリストに追加しました",
             description: "マイリストに保存されました。",
           });
+          setShopData(null);
+          setShowShopPicker(false);
         },
       }
     );
@@ -83,6 +100,22 @@ export default function ChocolateDetailPage() {
             ))}
           </div>
         </div>
+      </div>
+
+      <div className="mb-4">
+        <button
+          onClick={() => setShowShopPicker(!showShopPicker)}
+          className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <MapPin className="w-4 h-4" />
+          <span>購入した店舗を記録する（任意）</span>
+          {showShopPicker ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </button>
+        {showShopPicker && (
+          <div className="mt-3">
+            <ShopPicker value={shopData} onChange={setShopData} />
+          </div>
+        )}
       </div>
 
       <div className="flex gap-3 mb-10">

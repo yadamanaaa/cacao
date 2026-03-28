@@ -94,12 +94,13 @@ function TagSelector({
 
 interface ReviewFormProps {
   chocolateId: number;
+  logId?: number;
   chocolateName?: string;
   onSuccess?: () => void;
   compact?: boolean;
 }
 
-export function ReviewForm({ chocolateId, chocolateName, onSuccess, compact }: ReviewFormProps) {
+export function ReviewForm({ chocolateId, logId, chocolateName, onSuccess, compact }: ReviewFormProps) {
   const [rating, setRating] = useState(0);
   const [sweetness, setSweetness] = useState(3);
   const [bitterness, setBitterness] = useState(3);
@@ -108,6 +109,7 @@ export function ReviewForm({ chocolateId, chocolateName, onSuccess, compact }: R
   const [fillings, setFillings] = useState<string[]>([]);
   const [pairingDrinks, setPairingDrinks] = useState<string[]>([]);
   const [comment, setComment] = useState("");
+  const [reviewedAt, setReviewedAt] = useState(new Date().toISOString().split("T")[0]);
 
   const addReviewMutation = useCreateChocolateReview();
   const { toast } = useToast();
@@ -122,6 +124,7 @@ export function ReviewForm({ chocolateId, chocolateName, onSuccess, compact }: R
       {
         id: chocolateId,
         data: {
+          logId: logId ?? null,
           rating,
           sweetness,
           bitterness,
@@ -130,6 +133,7 @@ export function ReviewForm({ chocolateId, chocolateName, onSuccess, compact }: R
           fillings,
           pairingDrinks,
           comment: comment || null,
+          reviewedAt: new Date(reviewedAt + "T00:00:00").toISOString(),
         },
       },
       {
@@ -184,6 +188,16 @@ export function ReviewForm({ chocolateId, chocolateName, onSuccess, compact }: R
         <TagSelector label="酸味のタイプ" options={ACID_TYPES} selected={acidType} onChange={(v) => setAcidType(v as string)} />
         <TagSelector label="フィリング" options={FILLINGS} selected={fillings} onChange={(v) => setFillings(v as string[])} multiple />
         <TagSelector label="合わせたいドリンク" options={PAIRING_DRINKS} selected={pairingDrinks} onChange={(v) => setPairingDrinks(v as string[])} multiple />
+      </div>
+
+      <div className="border-t border-border pt-6">
+        <p className="text-sm font-bold text-foreground mb-2">レビュー日</p>
+        <input
+          type="date"
+          value={reviewedAt}
+          onChange={(e) => setReviewedAt(e.target.value)}
+          className="w-full px-4 py-2.5 rounded-xl bg-card border-2 border-border focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all outline-none text-sm"
+        />
       </div>
 
       <div className="border-t border-border pt-6">

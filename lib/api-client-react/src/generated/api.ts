@@ -28,6 +28,9 @@ import type {
   HealthStatus,
   ListChocolateLogsParams,
   ListChocolatesParams,
+  PlaceDetail,
+  PlacePrediction,
+  PlacesAutocompleteParams,
   RecommendRequest,
   RecommendResponse,
   UpdateChocolateLogBody,
@@ -1085,6 +1088,190 @@ export const useCreateChocolateReview = <
 > => {
   return useMutation(getCreateChocolateReviewMutationOptions(options));
 };
+
+/**
+ * @summary Google Places autocomplete proxy
+ */
+export const getPlacesAutocompleteUrl = (params: PlacesAutocompleteParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/places/autocomplete?${stringifiedParams}`
+    : `/api/places/autocomplete`;
+};
+
+export const placesAutocomplete = async (
+  params: PlacesAutocompleteParams,
+  options?: RequestInit,
+): Promise<PlacePrediction[]> => {
+  return customFetch<PlacePrediction[]>(getPlacesAutocompleteUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getPlacesAutocompleteQueryKey = (
+  params?: PlacesAutocompleteParams,
+) => {
+  return [`/api/places/autocomplete`, ...(params ? [params] : [])] as const;
+};
+
+export const getPlacesAutocompleteQueryOptions = <
+  TData = Awaited<ReturnType<typeof placesAutocomplete>>,
+  TError = ErrorType<unknown>,
+>(
+  params: PlacesAutocompleteParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof placesAutocomplete>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getPlacesAutocompleteQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof placesAutocomplete>>
+  > = ({ signal }) => placesAutocomplete(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof placesAutocomplete>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type PlacesAutocompleteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof placesAutocomplete>>
+>;
+export type PlacesAutocompleteQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Google Places autocomplete proxy
+ */
+
+export function usePlacesAutocomplete<
+  TData = Awaited<ReturnType<typeof placesAutocomplete>>,
+  TError = ErrorType<unknown>,
+>(
+  params: PlacesAutocompleteParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof placesAutocomplete>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getPlacesAutocompleteQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get place details (name, coordinates)
+ */
+export const getGetPlaceDetailUrl = (placeId: string) => {
+  return `/api/places/${placeId}`;
+};
+
+export const getPlaceDetail = async (
+  placeId: string,
+  options?: RequestInit,
+): Promise<PlaceDetail> => {
+  return customFetch<PlaceDetail>(getGetPlaceDetailUrl(placeId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetPlaceDetailQueryKey = (placeId: string) => {
+  return [`/api/places/${placeId}`] as const;
+};
+
+export const getGetPlaceDetailQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPlaceDetail>>,
+  TError = ErrorType<unknown>,
+>(
+  placeId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPlaceDetail>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPlaceDetailQueryKey(placeId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlaceDetail>>> = ({
+    signal,
+  }) => getPlaceDetail(placeId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!placeId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPlaceDetail>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetPlaceDetailQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPlaceDetail>>
+>;
+export type GetPlaceDetailQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get place details (name, coordinates)
+ */
+
+export function useGetPlaceDetail<
+  TData = Awaited<ReturnType<typeof getPlaceDetail>>,
+  TError = ErrorType<unknown>,
+>(
+  placeId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPlaceDetail>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetPlaceDetailQueryOptions(placeId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary List all chocolate categories
