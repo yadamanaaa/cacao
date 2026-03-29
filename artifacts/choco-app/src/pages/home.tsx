@@ -26,7 +26,6 @@ const PAIRINGS = [
   { label: "お茶・紅茶", icon: "🍵" },
   { label: "牛乳", icon: "🥛" },
   { label: "シャンパン", icon: "🥂" },
-  { label: "なし（そのまま）", icon: "🍫" },
 ];
 
 const SWEETNESS_OPTIONS = [
