@@ -6,7 +6,7 @@ import { requireAuth } from "../middleware/auth";
 const router: IRouter = Router();
 
 router.post("/review-reports", requireAuth, async (req, res): Promise<void> => {
-  const userId = (req as any).userId;
+  const userId = req.userId!;
   const { reviewId, reason } = req.body;
 
   if (!reviewId || typeof reviewId !== "number") {
@@ -37,7 +37,7 @@ router.post("/review-reports", requireAuth, async (req, res): Promise<void> => {
 });
 
 router.post("/duplicate-reports", requireAuth, async (req, res): Promise<void> => {
-  const userId = (req as any).userId;
+  const userId = req.userId!;
   const { entityType, sourceId, duplicateId } = req.body;
 
   if (!entityType || typeof entityType !== "string") {

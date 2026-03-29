@@ -66,7 +66,7 @@ router.get("/products/:id/reviews", async (req, res): Promise<void> => {
 });
 
 router.get("/my/reviews", requireAuth, async (req, res): Promise<void> => {
-  const userId = (req as any).userId;
+  const userId = req.userId!;
 
   const reviews = await db
     .select({
@@ -94,7 +94,7 @@ router.get("/my/reviews", requireAuth, async (req, res): Promise<void> => {
 });
 
 router.post("/reviews", requireAuth, async (req, res): Promise<void> => {
-  const userId = (req as any).userId;
+  const userId = req.userId!;
 
   const parsed = validateReviewInput(req.body);
   if (!parsed.success) {
@@ -134,7 +134,7 @@ router.post("/reviews", requireAuth, async (req, res): Promise<void> => {
 });
 
 router.delete("/reviews/:id", requireAuth, async (req, res): Promise<void> => {
-  const userId = (req as any).userId;
+  const userId = req.userId!;
   const id = parseInt(req.params.id, 10);
   if (isNaN(id)) {
     res.status(400).json({ error: "Invalid review ID" });

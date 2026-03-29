@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq } from "drizzle-orm";
+import { eq, and, ne } from "drizzle-orm";
 import { db, productsTable, brandsTable, reviewsTable, reviewReportsTable, duplicateReportsTable } from "@workspace/db";
 import { requireAuth } from "../middleware/auth";
 import { requireAdmin } from "../middleware/admin";
@@ -142,6 +142,60 @@ router.patch("/admin/duplicate-reports/:id/status", requireAuth, requireAdmin, a
   }
 
   res.json(report);
+});
+
+router.post("/admin/products/merge", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const { keepId, mergeId } = req.body;
+  if (typeof keepId !== "number" || typeof mergeId !== "number") {
+    res.status(400).json({ error: "keepId and mergeId must be numbers" });
+    return;
+  }
+  if (keepId === mergeId) {
+    res.status(400).json({ error: "keepId and mergeId must be different" });
+    return;
+  }
+
+  const [keep] = await db.select().from(productsTable).where(eq(productsTable.id, keepId));
+  const [merge] = await db.select().from(productsTable).where(eq(productsTable.id, mergeId));
+  if (!keep || !merge) {
+    res.status(404).json({ error: "One or both products not found" });
+    return;
+  }
+
+  await db.update(reviewsTable).set({ productId: keepId }).where(eq(reviewsTable.productId, mergeId));
+  await db.delete(productsTable).where(eq(productsTable.id, mergeId));
+
+  res.json({ message: "Products merged", keptId: keepId, removedId: mergeId });
+});
+
+router.post("/admin/brands/merge", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const { keepId, mergeId } = req.body;
+  if (typeof keepId !== "number" || typeof mergeId !== "number") {
+    res.status(400).json({ error: "keepId and mergeId must be numbers" });
+    return;
+  }
+  if (keepId === mergeId) {
+    res.status(400).json({ error: "keepId and mergeId must be different" });
+    return;
+  }
+
+  const [keep] = await db.select().from(brandsTable).where(eq(brandsTable.id, keepId));
+  const [merge] = await db.select().from(brandsTable).where(eq(brandsTable.id, mergeId));
+  if (!keep || !merge) {
+    res.status(404).json({ error: "One or both brands not found" });
+    return;
+  }
+
+  await db.update(productsTable).set({ brandId: keepId }).where(eq(productsTable.brandId, mergeId));
+  await db.delete(brandsTable).where(eq(brandsTable.id, mergeId));
+
+  res.json({ message: "Brands merged", keptId: keepId, removedId: mergeId });
+});
+
+router.get("/admin/reports", requireAuth, requireAdmin, async (_req, res): Promise<void> => {
+  const reviewReports = await db.select().from(reviewReportsTable);
+  const duplicateReports = await db.select().from(duplicateReportsTable);
+  res.json({ reviewReports, duplicateReports });
 });
 
 router.get("/admin/products/pending", requireAuth, requireAdmin, async (_req, res): Promise<void> => {

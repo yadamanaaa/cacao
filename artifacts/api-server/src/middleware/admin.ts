@@ -3,7 +3,7 @@ import { db, usersTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 
 export async function requireAdmin(req: Request, res: Response, next: NextFunction): Promise<void> {
-  const userId = (req as any).userId;
+  const userId = req.userId;
   if (!userId) {
     res.status(401).json({ error: "ログインが必要です" });
     return;

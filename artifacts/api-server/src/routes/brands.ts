@@ -35,7 +35,7 @@ router.get("/brands/:id", async (req, res): Promise<void> => {
 });
 
 router.post("/brands", requireAuth, async (req, res): Promise<void> => {
-  const userId = (req as any).userId;
+  const userId = req.userId!;
   const { name, nameKana, country, description, logoUrl } = req.body;
 
   if (!name) {

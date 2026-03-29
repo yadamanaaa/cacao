@@ -31,9 +31,14 @@ import type {
   DuplicateCheckResult,
   DuplicateReport,
   HealthStatus,
+  ListAllReports200,
   ListBrandsParams,
   ListProductsParams,
   LoginBody,
+  MergeBrands200,
+  MergeBrandsBody,
+  MergeProducts200,
+  MergeProductsBody,
   MyReview,
   PlaceDetail,
   PlacePrediction,
@@ -46,6 +51,7 @@ import type {
   Review,
   ReviewReport,
   ReviewWithUser,
+  SearchStoresParams,
   Store,
   UpdateBrandStatusBody,
   UpdateDuplicateReportStatusBody,
@@ -1857,6 +1863,347 @@ export const useCreateDuplicateReport = <
 > => {
   return useMutation(getCreateDuplicateReportMutationOptions(options));
 };
+
+/**
+ * @summary Search stores via Google Places API
+ */
+export const getSearchStoresUrl = (params: SearchStoresParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/stores/search?${stringifiedParams}`
+    : `/api/stores/search`;
+};
+
+export const searchStores = async (
+  params: SearchStoresParams,
+  options?: RequestInit,
+): Promise<PlacePrediction[]> => {
+  return customFetch<PlacePrediction[]>(getSearchStoresUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getSearchStoresQueryKey = (params?: SearchStoresParams) => {
+  return [`/api/stores/search`, ...(params ? [params] : [])] as const;
+};
+
+export const getSearchStoresQueryOptions = <
+  TData = Awaited<ReturnType<typeof searchStores>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SearchStoresParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof searchStores>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getSearchStoresQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof searchStores>>> = ({
+    signal,
+  }) => searchStores(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof searchStores>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type SearchStoresQueryResult = NonNullable<
+  Awaited<ReturnType<typeof searchStores>>
+>;
+export type SearchStoresQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Search stores via Google Places API
+ */
+
+export function useSearchStores<
+  TData = Awaited<ReturnType<typeof searchStores>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SearchStoresParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof searchStores>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getSearchStoresQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Merge duplicate products (moves reviews to kept product)
+ */
+export const getMergeProductsUrl = () => {
+  return `/api/admin/products/merge`;
+};
+
+export const mergeProducts = async (
+  mergeProductsBody: MergeProductsBody,
+  options?: RequestInit,
+): Promise<MergeProducts200> => {
+  return customFetch<MergeProducts200>(getMergeProductsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(mergeProductsBody),
+  });
+};
+
+export const getMergeProductsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof mergeProducts>>,
+    TError,
+    { data: BodyType<MergeProductsBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof mergeProducts>>,
+  TError,
+  { data: BodyType<MergeProductsBody> },
+  TContext
+> => {
+  const mutationKey = ["mergeProducts"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof mergeProducts>>,
+    { data: BodyType<MergeProductsBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return mergeProducts(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MergeProductsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof mergeProducts>>
+>;
+export type MergeProductsMutationBody = BodyType<MergeProductsBody>;
+export type MergeProductsMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Merge duplicate products (moves reviews to kept product)
+ */
+export const useMergeProducts = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof mergeProducts>>,
+    TError,
+    { data: BodyType<MergeProductsBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof mergeProducts>>,
+  TError,
+  { data: BodyType<MergeProductsBody> },
+  TContext
+> => {
+  return useMutation(getMergeProductsMutationOptions(options));
+};
+
+/**
+ * @summary Merge duplicate brands (moves products to kept brand)
+ */
+export const getMergeBrandsUrl = () => {
+  return `/api/admin/brands/merge`;
+};
+
+export const mergeBrands = async (
+  mergeBrandsBody: MergeBrandsBody,
+  options?: RequestInit,
+): Promise<MergeBrands200> => {
+  return customFetch<MergeBrands200>(getMergeBrandsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(mergeBrandsBody),
+  });
+};
+
+export const getMergeBrandsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof mergeBrands>>,
+    TError,
+    { data: BodyType<MergeBrandsBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof mergeBrands>>,
+  TError,
+  { data: BodyType<MergeBrandsBody> },
+  TContext
+> => {
+  const mutationKey = ["mergeBrands"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof mergeBrands>>,
+    { data: BodyType<MergeBrandsBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return mergeBrands(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MergeBrandsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof mergeBrands>>
+>;
+export type MergeBrandsMutationBody = BodyType<MergeBrandsBody>;
+export type MergeBrandsMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Merge duplicate brands (moves products to kept brand)
+ */
+export const useMergeBrands = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof mergeBrands>>,
+    TError,
+    { data: BodyType<MergeBrandsBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof mergeBrands>>,
+  TError,
+  { data: BodyType<MergeBrandsBody> },
+  TContext
+> => {
+  return useMutation(getMergeBrandsMutationOptions(options));
+};
+
+/**
+ * @summary List all reports (review + duplicate)
+ */
+export const getListAllReportsUrl = () => {
+  return `/api/admin/reports`;
+};
+
+export const listAllReports = async (
+  options?: RequestInit,
+): Promise<ListAllReports200> => {
+  return customFetch<ListAllReports200>(getListAllReportsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListAllReportsQueryKey = () => {
+  return [`/api/admin/reports`] as const;
+};
+
+export const getListAllReportsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listAllReports>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listAllReports>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListAllReportsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listAllReports>>> = ({
+    signal,
+  }) => listAllReports({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listAllReports>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListAllReportsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listAllReports>>
+>;
+export type ListAllReportsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all reports (review + duplicate)
+ */
+
+export function useListAllReports<
+  TData = Awaited<ReturnType<typeof listAllReports>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listAllReports>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListAllReportsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary List products pending approval

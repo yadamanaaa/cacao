@@ -347,17 +347,7 @@ export type ListProductsParams = {
   minCacao?: number;
   maxCacao?: number;
   sweetnessLevel?: number;
-  status?: ListProductsStatus;
 };
-
-export type ListProductsStatus =
-  (typeof ListProductsStatus)[keyof typeof ListProductsStatus];
-
-export const ListProductsStatus = {
-  pending: "pending",
-  approved: "approved",
-  rejected: "rejected",
-} as const;
 
 export type CheckProductDuplicatesParams = {
   name: string;
@@ -381,6 +371,37 @@ export const ListBrandsStatus = {
   approved: "approved",
   rejected: "rejected",
 } as const;
+
+export type SearchStoresParams = {
+  input: string;
+};
+
+export type MergeProductsBody = {
+  keepId: number;
+  mergeId: number;
+};
+
+export type MergeProducts200 = {
+  message?: string;
+  keptId?: number;
+  removedId?: number;
+};
+
+export type MergeBrandsBody = {
+  keepId: number;
+  mergeId: number;
+};
+
+export type MergeBrands200 = {
+  message?: string;
+  keptId?: number;
+  removedId?: number;
+};
+
+export type ListAllReports200 = {
+  reviewReports?: ReviewReport[];
+  duplicateReports?: DuplicateReport[];
+};
 
 export type UpdateProductStatusBodyStatus =
   (typeof UpdateProductStatusBodyStatus)[keyof typeof UpdateProductStatusBodyStatus];

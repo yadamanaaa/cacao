@@ -77,11 +77,6 @@ paths:
           in: query
           schema:
             type: integer
-        - name: status
-          in: query
-          schema:
-            type: string
-            enum: [pending, approved, rejected]
       responses:
         "200":
           description: OK
@@ -464,6 +459,113 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DuplicateReport"
+
+  /stores/search:
+    get:
+      operationId: searchStores
+      tags: [stores]
+      summary: Search stores via Google Places API
+      parameters:
+        - name: input
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlacePrediction"
+
+  /admin/products/merge:
+    post:
+      operationId: mergeProducts
+      tags: [admin]
+      summary: Merge duplicate products (moves reviews to kept product)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [keepId, mergeId]
+              properties:
+                keepId:
+                  type: integer
+                mergeId:
+                  type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  keptId:
+                    type: integer
+                  removedId:
+                    type: integer
+
+  /admin/brands/merge:
+    post:
+      operationId: mergeBrands
+      tags: [admin]
+      summary: Merge duplicate brands (moves products to kept brand)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [keepId, mergeId]
+              properties:
+                keepId:
+                  type: integer
+                mergeId:
+                  type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  keptId:
+                    type: integer
+                  removedId:
+                    type: integer
+
+  /admin/reports:
+    get:
+      operationId: listAllReports
+      tags: [admin]
+      summary: List all reports (review + duplicate)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reviewReports:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ReviewReport"
+                  duplicateReports:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/DuplicateReport"
 
   /admin/products/pending:
     get:

@@ -204,7 +204,7 @@ router.post("/products/compare", async (req, res): Promise<void> => {
 });
 
 router.post("/products", requireAuth, async (req, res): Promise<void> => {
-  const userId = (req as any).userId;
+  const userId = req.userId!;
   const { brandId, name, category, origin, cacaoPercentage, flavorProfile, description, imageUrl, price, shape, ingredients, salesChannel, method, certifications, sweetnessLevel, bitternessLevel, moodTags, sceneTags, pairingTags } = req.body;
 
   if (!brandId || !name || !category) {

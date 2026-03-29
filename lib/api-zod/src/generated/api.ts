@@ -25,7 +25,6 @@ export const ListProductsQueryParams = zod.object({
   minCacao: zod.coerce.number().optional(),
   maxCacao: zod.coerce.number().optional(),
   sweetnessLevel: zod.coerce.number().optional(),
-  status: zod.enum(["pending", "approved", "rejected"]).optional(),
 });
 
 export const ListProductsResponseItem = zod
@@ -513,6 +512,79 @@ export const CreateDuplicateReportBody = zod.object({
   entityType: zod.enum(["product", "brand"]),
   sourceId: zod.number(),
   duplicateId: zod.number(),
+});
+
+/**
+ * @summary Search stores via Google Places API
+ */
+export const SearchStoresQueryParams = zod.object({
+  input: zod.coerce.string(),
+});
+
+export const SearchStoresResponseItem = zod.object({
+  placeId: zod.string(),
+  name: zod.string(),
+  address: zod.string(),
+});
+export const SearchStoresResponse = zod.array(SearchStoresResponseItem);
+
+/**
+ * @summary Merge duplicate products (moves reviews to kept product)
+ */
+export const MergeProductsBody = zod.object({
+  keepId: zod.number(),
+  mergeId: zod.number(),
+});
+
+export const MergeProductsResponse = zod.object({
+  message: zod.string().optional(),
+  keptId: zod.number().optional(),
+  removedId: zod.number().optional(),
+});
+
+/**
+ * @summary Merge duplicate brands (moves products to kept brand)
+ */
+export const MergeBrandsBody = zod.object({
+  keepId: zod.number(),
+  mergeId: zod.number(),
+});
+
+export const MergeBrandsResponse = zod.object({
+  message: zod.string().optional(),
+  keptId: zod.number().optional(),
+  removedId: zod.number().optional(),
+});
+
+/**
+ * @summary List all reports (review + duplicate)
+ */
+export const ListAllReportsResponse = zod.object({
+  reviewReports: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        reviewId: zod.number(),
+        userId: zod.number(),
+        reason: zod.string(),
+        status: zod.enum(["pending", "resolved", "dismissed"]),
+        createdAt: zod.date().optional(),
+      }),
+    )
+    .optional(),
+  duplicateReports: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        entityType: zod.enum(["product", "brand"]),
+        sourceId: zod.number(),
+        duplicateId: zod.number(),
+        userId: zod.number(),
+        status: zod.enum(["pending", "resolved", "dismissed"]),
+        createdAt: zod.date().optional(),
+      }),
+    )
+    .optional(),
 });
 
 /**
