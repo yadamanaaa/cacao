@@ -6,17 +6,15 @@ import { ProductCard } from "@/components/product-card";
 import { useGetRecommendations } from "@workspace/api-client-react";
 
 const MOOD_CARDS = [
-  { label: "ゆっくりしたい", sub: "夜の自分時間", icon: "🌙" },
+  { label: "ゆっくりしたい", sub: "休憩や自分時間", icon: "🌙" },
   { label: "集中したい", sub: "仕事・勉強中", icon: "☕" },
   { label: "祝いたい", sub: "誰かと特別な日", icon: "✨" },
   { label: "贈り物", sub: "大切な人へ", icon: "🎁" },
-  { label: "疲れた", sub: "仕事後のご褒美", icon: "🌿" },
   { label: "冒険したい", sub: "新しい味へ", icon: "🗺️" },
   { label: "朝の一口", sub: "一日の始まりに", icon: "🌅" },
   { label: "自分へご褒美", sub: "特別なひとりの時間", icon: "💝" },
   { label: "食後のデザート", sub: "食事の締めくくりに", icon: "🍽️" },
   { label: "小腹が空いた", sub: "手軽に満たしたい", icon: "🍫" },
-  { label: "イベント", sub: "バレンタイン・記念日", icon: "🎉" },
 ];
 
 const PAIRINGS = [
