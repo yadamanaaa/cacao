@@ -49,6 +49,7 @@ A Japanese-language chocolate recommendation and collection app with 4 main page
 6. **診断 (/diagnosis)** - Personality & mood diagnosis
 7. **比較 (/compare)** - Side-by-side product comparison table
 8. **管理 (/admin)** - Admin dashboard with tabs: product/brand approval, review report handling, duplicate report resolution (RequireAdmin guard)
+9. **マスター管理 (/master)** - Owner master page for full CRUD management: list all products/brands (with search/status filter), add new products/brands directly (auto-approved), edit/delete any product/brand, status toggling (RequireAdmin guard)
 
 ### Data Architecture (v2 — Brand/Product/Store/Review split)
 
@@ -114,6 +115,14 @@ A Japanese-language chocolate recommendation and collection app with 4 main page
 - `GET /api/origins` - List distinct product origins
 
 **Admin (requireAuth + requireAdmin):**
+- `GET /api/admin/products/all` - List all products (with search q, status filter)
+- `GET /api/admin/brands/all` - List all brands (with search q, status filter)
+- `POST /api/admin/products` - Create product directly (auto-approved)
+- `PUT /api/admin/products/:id` - Update any product fields
+- `DELETE /api/admin/products/:id` - Delete product and its reviews
+- `POST /api/admin/brands` - Create brand directly (auto-approved)
+- `PUT /api/admin/brands/:id` - Update any brand fields
+- `DELETE /api/admin/brands/:id` - Delete brand (must have no products)
 - `GET /api/admin/products/pending` - List pending products
 - `GET /api/admin/brands/pending` - List pending brands
 - `PATCH /api/admin/products/:id/status` - Approve/reject product

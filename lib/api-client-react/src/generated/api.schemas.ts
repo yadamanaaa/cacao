@@ -482,3 +482,77 @@ export type UpdateDuplicateReportStatusBody = {
 export type PlacesAutocompleteParams = {
   input: string;
 };
+
+export type AdminListAllProductsParams = {
+  q?: string;
+  status?: 'pending' | 'approved' | 'rejected';
+};
+
+export type AdminListAllBrandsParams = {
+  q?: string;
+  status?: 'pending' | 'approved' | 'rejected';
+};
+
+export interface AdminCreateProductBody {
+  brandId: number;
+  name: string;
+  category: string;
+  origin?: string;
+  cacaoPercentage?: number;
+  flavorProfile?: string[];
+  description?: string;
+  imageUrl?: string;
+  price?: string;
+  shape?: string;
+  ingredients?: string;
+  salesChannel?: string;
+  method?: string;
+  certifications?: string[];
+  sweetnessLevel?: number;
+  bitternessLevel?: number;
+  moodTags?: string[];
+  sceneTags?: string[];
+  pairingTags?: string[];
+  status?: 'pending' | 'approved' | 'rejected';
+}
+
+export interface AdminUpdateProductBody {
+  brandId?: number;
+  name?: string;
+  category?: string;
+  origin?: string | null;
+  cacaoPercentage?: number | null;
+  flavorProfile?: string[];
+  description?: string | null;
+  imageUrl?: string | null;
+  price?: string | null;
+  shape?: string | null;
+  ingredients?: string | null;
+  salesChannel?: string | null;
+  method?: string | null;
+  certifications?: string[];
+  sweetnessLevel?: number | null;
+  bitternessLevel?: number | null;
+  moodTags?: string[];
+  sceneTags?: string[];
+  pairingTags?: string[];
+  status?: 'pending' | 'approved' | 'rejected';
+}
+
+export interface AdminCreateBrandBody {
+  name: string;
+  nameKana?: string;
+  country?: string;
+  description?: string;
+  logoUrl?: string;
+  status?: 'pending' | 'approved' | 'rejected';
+}
+
+export interface AdminUpdateBrandBody {
+  name?: string;
+  nameKana?: string | null;
+  country?: string | null;
+  description?: string | null;
+  logoUrl?: string | null;
+  status?: 'pending' | 'approved' | 'rejected';
+}

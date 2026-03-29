@@ -61,6 +61,12 @@ import type {
   User,
   WishlistCheck,
   WishlistItem,
+  AdminListAllProductsParams,
+  AdminListAllBrandsParams,
+  AdminCreateProductBody,
+  AdminUpdateProductBody,
+  AdminCreateBrandBody,
+  AdminUpdateBrandBody,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -3773,4 +3779,432 @@ export function useCheckWishlist<
   };
 
   return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getAdminListAllProductsUrl = (params?: AdminListAllProductsParams) => {
+  const searchParams = new URLSearchParams();
+  if (params?.q) searchParams.set("q", params.q);
+  if (params?.status) searchParams.set("status", params.status);
+  const qs = searchParams.toString();
+  return `/api/admin/products/all${qs ? `?${qs}` : ""}`;
+};
+
+export const adminListAllProducts = async (
+  params?: AdminListAllProductsParams,
+  options?: RequestInit,
+): Promise<ProductWithBrand[]> => {
+  return customFetch<ProductWithBrand[]>(getAdminListAllProductsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getAdminListAllProductsQueryKey = (params?: AdminListAllProductsParams) => {
+  return [`/api/admin/products/all`, ...(params ? [params] : [])] as const;
+};
+
+export const getAdminListAllProductsQueryOptions = <
+  TData = Awaited<ReturnType<typeof adminListAllProducts>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminListAllProductsParams,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof adminListAllProducts>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getAdminListAllProductsQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof adminListAllProducts>>> = ({ signal }) =>
+    adminListAllProducts(params, { signal, ...requestOptions });
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminListAllProducts>>, TError, TData
+  > & { queryKey: QueryKey };
+};
+
+export function useAdminListAllProducts<
+  TData = Awaited<ReturnType<typeof adminListAllProducts>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminListAllProductsParams,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof adminListAllProducts>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getAdminListAllProductsQueryOptions(params, options);
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getAdminListAllBrandsUrl = (params?: AdminListAllBrandsParams) => {
+  const searchParams = new URLSearchParams();
+  if (params?.q) searchParams.set("q", params.q);
+  if (params?.status) searchParams.set("status", params.status);
+  const qs = searchParams.toString();
+  return `/api/admin/brands/all${qs ? `?${qs}` : ""}`;
+};
+
+export const adminListAllBrands = async (
+  params?: AdminListAllBrandsParams,
+  options?: RequestInit,
+): Promise<Brand[]> => {
+  return customFetch<Brand[]>(getAdminListAllBrandsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getAdminListAllBrandsQueryKey = (params?: AdminListAllBrandsParams) => {
+  return [`/api/admin/brands/all`, ...(params ? [params] : [])] as const;
+};
+
+export const getAdminListAllBrandsQueryOptions = <
+  TData = Awaited<ReturnType<typeof adminListAllBrands>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminListAllBrandsParams,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof adminListAllBrands>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getAdminListAllBrandsQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof adminListAllBrands>>> = ({ signal }) =>
+    adminListAllBrands(params, { signal, ...requestOptions });
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminListAllBrands>>, TError, TData
+  > & { queryKey: QueryKey };
+};
+
+export function useAdminListAllBrands<
+  TData = Awaited<ReturnType<typeof adminListAllBrands>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminListAllBrandsParams,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof adminListAllBrands>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getAdminListAllBrandsQueryOptions(params, options);
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & { queryKey: QueryKey };
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const adminCreateProduct = async (
+  adminCreateProductBody: AdminCreateProductBody,
+  options?: RequestInit,
+): Promise<Product> => {
+  return customFetch<Product>(`/api/admin/products`, {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(adminCreateProductBody),
+  });
+};
+
+export const getAdminCreateProductMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminCreateProduct>>,
+    TError,
+    { data: BodyType<AdminCreateProductBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { mutation: mutationOptions, request: requestOptions } = options ?? {};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminCreateProduct>>,
+    { data: BodyType<AdminCreateProductBody> }
+  > = (props) => adminCreateProduct(props.data, requestOptions);
+  return { mutationFn, ...mutationOptions } as UseMutationOptions<
+    Awaited<ReturnType<typeof adminCreateProduct>>,
+    TError,
+    { data: BodyType<AdminCreateProductBody> },
+    TContext
+  >;
+};
+
+export function useAdminCreateProduct<
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminCreateProduct>>,
+    TError,
+    { data: BodyType<AdminCreateProductBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) {
+  const mutationOptions = getAdminCreateProductMutationOptions(options);
+  return useMutation(mutationOptions);
+}
+
+export const adminUpdateProduct = async (
+  id: number,
+  adminUpdateProductBody: AdminUpdateProductBody,
+  options?: RequestInit,
+): Promise<Product> => {
+  return customFetch<Product>(`/api/admin/products/${id}`, {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(adminUpdateProductBody),
+  });
+};
+
+export const getAdminUpdateProductMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminUpdateProduct>>,
+    TError,
+    { id: number; data: BodyType<AdminUpdateProductBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { mutation: mutationOptions, request: requestOptions } = options ?? {};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminUpdateProduct>>,
+    { id: number; data: BodyType<AdminUpdateProductBody> }
+  > = (props) => adminUpdateProduct(props.id, props.data, requestOptions);
+  return { mutationFn, ...mutationOptions } as UseMutationOptions<
+    Awaited<ReturnType<typeof adminUpdateProduct>>,
+    TError,
+    { id: number; data: BodyType<AdminUpdateProductBody> },
+    TContext
+  >;
+};
+
+export function useAdminUpdateProduct<
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminUpdateProduct>>,
+    TError,
+    { id: number; data: BodyType<AdminUpdateProductBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) {
+  const mutationOptions = getAdminUpdateProductMutationOptions(options);
+  return useMutation(mutationOptions);
+}
+
+export const adminDeleteProduct = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(`/api/admin/products/${id}`, {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getAdminDeleteProductMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminDeleteProduct>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { mutation: mutationOptions, request: requestOptions } = options ?? {};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminDeleteProduct>>,
+    { id: number }
+  > = (props) => adminDeleteProduct(props.id, requestOptions);
+  return { mutationFn, ...mutationOptions } as UseMutationOptions<
+    Awaited<ReturnType<typeof adminDeleteProduct>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+};
+
+export function useAdminDeleteProduct<
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminDeleteProduct>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) {
+  const mutationOptions = getAdminDeleteProductMutationOptions(options);
+  return useMutation(mutationOptions);
+}
+
+export const adminCreateBrand = async (
+  adminCreateBrandBody: AdminCreateBrandBody,
+  options?: RequestInit,
+): Promise<Brand> => {
+  return customFetch<Brand>(`/api/admin/brands`, {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(adminCreateBrandBody),
+  });
+};
+
+export const getAdminCreateBrandMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminCreateBrand>>,
+    TError,
+    { data: BodyType<AdminCreateBrandBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { mutation: mutationOptions, request: requestOptions } = options ?? {};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminCreateBrand>>,
+    { data: BodyType<AdminCreateBrandBody> }
+  > = (props) => adminCreateBrand(props.data, requestOptions);
+  return { mutationFn, ...mutationOptions } as UseMutationOptions<
+    Awaited<ReturnType<typeof adminCreateBrand>>,
+    TError,
+    { data: BodyType<AdminCreateBrandBody> },
+    TContext
+  >;
+};
+
+export function useAdminCreateBrand<
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminCreateBrand>>,
+    TError,
+    { data: BodyType<AdminCreateBrandBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) {
+  const mutationOptions = getAdminCreateBrandMutationOptions(options);
+  return useMutation(mutationOptions);
+}
+
+export const adminUpdateBrand = async (
+  id: number,
+  adminUpdateBrandBody: AdminUpdateBrandBody,
+  options?: RequestInit,
+): Promise<Brand> => {
+  return customFetch<Brand>(`/api/admin/brands/${id}`, {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(adminUpdateBrandBody),
+  });
+};
+
+export const getAdminUpdateBrandMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminUpdateBrand>>,
+    TError,
+    { id: number; data: BodyType<AdminUpdateBrandBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { mutation: mutationOptions, request: requestOptions } = options ?? {};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminUpdateBrand>>,
+    { id: number; data: BodyType<AdminUpdateBrandBody> }
+  > = (props) => adminUpdateBrand(props.id, props.data, requestOptions);
+  return { mutationFn, ...mutationOptions } as UseMutationOptions<
+    Awaited<ReturnType<typeof adminUpdateBrand>>,
+    TError,
+    { id: number; data: BodyType<AdminUpdateBrandBody> },
+    TContext
+  >;
+};
+
+export function useAdminUpdateBrand<
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminUpdateBrand>>,
+    TError,
+    { id: number; data: BodyType<AdminUpdateBrandBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) {
+  const mutationOptions = getAdminUpdateBrandMutationOptions(options);
+  return useMutation(mutationOptions);
+}
+
+export const adminDeleteBrand = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(`/api/admin/brands/${id}`, {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getAdminDeleteBrandMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminDeleteBrand>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { mutation: mutationOptions, request: requestOptions } = options ?? {};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminDeleteBrand>>,
+    { id: number }
+  > = (props) => adminDeleteBrand(props.id, requestOptions);
+  return { mutationFn, ...mutationOptions } as UseMutationOptions<
+    Awaited<ReturnType<typeof adminDeleteBrand>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+};
+
+export function useAdminDeleteBrand<
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminDeleteBrand>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) {
+  const mutationOptions = getAdminDeleteBrandMutationOptions(options);
+  return useMutation(mutationOptions);
 }

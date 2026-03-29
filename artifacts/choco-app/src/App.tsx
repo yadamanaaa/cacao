@@ -15,6 +15,7 @@ import ProductRegisterPage from "@/pages/product-register";
 import CollectionPage from "@/pages/collection";
 import DiagnosisPage from "@/pages/diagnosis";
 import AdminPage from "@/pages/admin";
+import MasterPage from "@/pages/master";
 import LoginPage from "@/pages/login";
 import RegisterPage from "@/pages/register";
 import MyPage from "@/pages/mypage";
@@ -65,6 +66,7 @@ function Router() {
         <Route path="/collection">{() => <RequireAuth><CollectionPage /></RequireAuth>}</Route>
         <Route path="/diagnosis">{() => <RequireAuth><DiagnosisPage /></RequireAuth>}</Route>
         <Route path="/admin">{() => <RequireAdmin><AdminPage /></RequireAdmin>}</Route>
+        <Route path="/master">{() => <RequireAdmin><MasterPage /></RequireAdmin>}</Route>
         <Route path="/mypage">{() => <RequireAuth><MyPage /></RequireAuth>}</Route>
         <Route component={NotFound} />
       </Switch>

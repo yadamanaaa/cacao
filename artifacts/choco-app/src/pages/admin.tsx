@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, CheckCircle, XCircle, Trash2, GitMerge } from "lucide-react";
+import { ArrowLeft, CheckCircle, XCircle, Trash2, GitMerge, Database } from "lucide-react";
 import {
   useListPendingProducts,
   useListPendingBrands,
@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 
 type Tab = "products" | "brands" | "reviews" | "duplicates";
 
@@ -27,6 +28,7 @@ export default function AdminPage() {
   const [tab, setTab] = useState<Tab>("products");
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [, navigate] = useLocation();
 
   const { data: pendingProducts } = useListPendingProducts();
   const { data: pendingBrands } = useListPendingBrands();
@@ -122,10 +124,14 @@ export default function AdminPage() {
         <Button variant="ghost" size="icon" onClick={() => window.history.back()}>
           <ArrowLeft className="w-5 h-5" />
         </Button>
-        <div>
+        <div className="flex-1">
           <h1 className="font-serif text-2xl font-bold text-foreground">管理者ダッシュボード</h1>
           <p className="text-sm text-muted-foreground">コンテンツの承認・管理</p>
         </div>
+        <Button variant="outline" size="sm" onClick={() => navigate("/master")} className="gap-1.5">
+          <Database className="w-4 h-4" />
+          マスター管理
+        </Button>
       </div>
 
       <div className="flex p-1 bg-muted/50 rounded-2xl overflow-x-auto">

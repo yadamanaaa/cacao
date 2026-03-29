@@ -488,6 +488,170 @@ paths:
                 items:
                   $ref: "#/components/schemas/PlacePrediction"
 
+  /admin/products/all:
+    get:
+      operationId: adminListAllProducts
+      tags: [admin]
+      summary: List all products (admin, all statuses)
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, approved, rejected]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductWithBrand"
+
+  /admin/brands/all:
+    get:
+      operationId: adminListAllBrands
+      tags: [admin]
+      summary: List all brands (admin, all statuses)
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, approved, rejected]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Brand"
+
+  /admin/products:
+    post:
+      operationId: adminCreateProduct
+      tags: [admin]
+      summary: Create product directly (admin, auto-approved)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminCreateProductBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /admin/products/{id}:
+    put:
+      operationId: adminUpdateProduct
+      tags: [admin]
+      summary: Update any product field (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUpdateProductBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: adminDeleteProduct
+      tags: [admin]
+      summary: Delete a product and its reviews (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /admin/brands:
+    post:
+      operationId: adminCreateBrand
+      tags: [admin]
+      summary: Create brand directly (admin, auto-approved)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminCreateBrandBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Brand"
+
+  /admin/brands/{id}:
+    put:
+      operationId: adminUpdateBrand
+      tags: [admin]
+      summary: Update any brand field (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUpdateBrandBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Brand"
+    delete:
+      operationId: adminDeleteBrand
+      tags: [admin]
+      summary: Delete a brand (admin, must have no products)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
   /admin/products/merge:
     post:
       operationId: mergeProducts
@@ -1138,6 +1302,167 @@ components:
           type: string
         logoUrl:
           type: string
+
+    AdminCreateProductBody:
+      type: object
+      required: [brandId, name, category]
+      properties:
+        brandId:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        origin:
+          type: string
+        cacaoPercentage:
+          type: number
+        flavorProfile:
+          type: array
+          items:
+            type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+        price:
+          type: string
+        shape:
+          type: string
+        ingredients:
+          type: string
+        salesChannel:
+          type: string
+        method:
+          type: string
+        certifications:
+          type: array
+          items:
+            type: string
+        sweetnessLevel:
+          type: integer
+        bitternessLevel:
+          type: integer
+        moodTags:
+          type: array
+          items:
+            type: string
+        sceneTags:
+          type: array
+          items:
+            type: string
+        pairingTags:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+
+    AdminUpdateProductBody:
+      type: object
+      properties:
+        brandId:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        origin:
+          type: string
+          nullable: true
+        cacaoPercentage:
+          type: number
+          nullable: true
+        flavorProfile:
+          type: array
+          items:
+            type: string
+        description:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+          nullable: true
+        price:
+          type: string
+          nullable: true
+        shape:
+          type: string
+          nullable: true
+        ingredients:
+          type: string
+          nullable: true
+        salesChannel:
+          type: string
+          nullable: true
+        method:
+          type: string
+          nullable: true
+        certifications:
+          type: array
+          items:
+            type: string
+        sweetnessLevel:
+          type: integer
+          nullable: true
+        bitternessLevel:
+          type: integer
+          nullable: true
+        moodTags:
+          type: array
+          items:
+            type: string
+        sceneTags:
+          type: array
+          items:
+            type: string
+        pairingTags:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+
+    AdminCreateBrandBody:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        nameKana:
+          type: string
+        country:
+          type: string
+        description:
+          type: string
+        logoUrl:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+
+    AdminUpdateBrandBody:
+      type: object
+      properties:
+        name:
+          type: string
+        nameKana:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        logoUrl:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [pending, approved, rejected]
 
     Store:
       type: object
