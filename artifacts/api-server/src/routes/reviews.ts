@@ -1,9 +1,23 @@
 import { Router, type IRouter } from "express";
-import { db, reviewsTable, productsTable, usersTable } from "@workspace/db";
+import { db, reviewsTable, productsTable, usersTable, storesTable } from "@workspace/db";
 import { eq, and, desc } from "drizzle-orm";
 import { requireAuth } from "../middleware/auth";
 
-function validateReviewInput(body: any): { success: true; data: any } | { success: false; error: string } {
+interface ReviewInputData {
+  productId: number;
+  storeId: string | null;
+  rating: number;
+  sweetness: number;
+  bitterness: number;
+  textures: string[];
+  acidType: string | null;
+  fillings: string[];
+  pairingDrinks: string[];
+  comment: string | null;
+  reviewedAt: string | undefined;
+}
+
+function validateReviewInput(body: Record<string, unknown>): { success: true; data: ReviewInputData } | { success: false; error: string } {
   if (!body || typeof body !== "object") return { success: false, error: "Invalid body" };
   if (typeof body.productId !== "number") return { success: false, error: "productId is required" };
   if (typeof body.rating !== "number" || body.rating < 1 || body.rating > 5) return { success: false, error: "rating must be 1-5" };
@@ -15,17 +29,17 @@ function validateReviewInput(body: any): { success: true; data: any } | { succes
   return {
     success: true,
     data: {
-      productId: body.productId,
-      storeId: body.storeId ?? null,
-      rating: body.rating,
-      sweetness: body.sweetness,
-      bitterness: body.bitterness,
-      textures: body.textures,
-      acidType: body.acidType ?? null,
-      fillings: body.fillings,
-      pairingDrinks: body.pairingDrinks,
-      comment: body.comment ?? null,
-      reviewedAt: body.reviewedAt,
+      productId: body.productId as number,
+      storeId: (body.storeId as string) ?? null,
+      rating: body.rating as number,
+      sweetness: body.sweetness as number,
+      bitterness: body.bitterness as number,
+      textures: body.textures as string[],
+      acidType: (body.acidType as string) ?? null,
+      fillings: body.fillings as string[],
+      pairingDrinks: body.pairingDrinks as string[],
+      comment: (body.comment as string) ?? null,
+      reviewedAt: body.reviewedAt as string | undefined,
     },
   };
 }
@@ -115,6 +129,21 @@ router.post("/products/:id/reviews", requireAuth, async (req, res): Promise<void
   if (!product) {
     res.status(404).json({ error: "Product not found" });
     return;
+  }
+
+  if (parsed.data.storeId) {
+    if (typeof parsed.data.storeId !== "string") {
+      res.status(400).json({ error: "storeId must be a string (place_id)" });
+      return;
+    }
+    const [store] = await db
+      .select()
+      .from(storesTable)
+      .where(eq(storesTable.placeId, parsed.data.storeId));
+    if (!store) {
+      res.status(404).json({ error: "Store not found" });
+      return;
+    }
   }
 
   const [review] = await db

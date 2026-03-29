@@ -6,10 +6,14 @@ import { requireAuth } from "../middleware/auth";
 const router: IRouter = Router();
 
 router.get("/products", async (req, res): Promise<void> => {
-  const { q, category, origin, brandId, minCacao, maxCacao, sweetnessLevel } = req.query;
+  const { q, category, origin, brandId, minCacao, maxCacao, sweetnessLevel, status } = req.query;
 
   const conditions = [];
-  conditions.push(eq(productsTable.status, "approved"));
+  if (typeof status === "string" && ["pending", "approved", "rejected"].includes(status)) {
+    conditions.push(eq(productsTable.status, status));
+  } else {
+    conditions.push(inArray(productsTable.status, ["approved", "pending"]));
+  }
 
   if (typeof q === "string" && q) {
     const search = `%${q}%`;
@@ -166,7 +170,7 @@ router.post("/products/compare", async (req, res): Promise<void> => {
     return;
   }
 
-  const numericIds = ids.map((id: any) => parseInt(id, 10)).filter((id: number) => !isNaN(id));
+  const numericIds = ids.map((id: unknown) => parseInt(String(id), 10)).filter((id: number) => !isNaN(id));
   if (numericIds.length === 0) {
     res.status(400).json({ error: "No valid IDs provided" });
     return;

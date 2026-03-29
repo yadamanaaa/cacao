@@ -5,6 +5,7 @@
  * Cacaolog API
  * OpenAPI spec version: 0.2.0
  */
+import type { ListProductsStatus } from "./listProductsStatus";
 
 export type ListProductsParams = {
   q?: string;
@@ -14,4 +15,8 @@ export type ListProductsParams = {
   minCacao?: number;
   maxCacao?: number;
   sweetnessLevel?: number;
+  /**
+   * Filter by status (default: approved + pending)
+   */
+  status?: ListProductsStatus;
 };

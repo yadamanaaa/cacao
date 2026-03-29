@@ -92,7 +92,7 @@ const productWithBrand = {
   bitternessLevel: productsTable.bitternessLevel,
 };
 
-async function queryProducts(whereClause: any, limit = 6) {
+async function queryProducts(whereClause: ReturnType<typeof and>, limit = 6) {
   return db
     .select(productWithBrand)
     .from(productsTable)

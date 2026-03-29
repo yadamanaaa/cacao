@@ -25,6 +25,10 @@ export const ListProductsQueryParams = zod.object({
   minCacao: zod.coerce.number().optional(),
   maxCacao: zod.coerce.number().optional(),
   sweetnessLevel: zod.coerce.number().optional(),
+  status: zod
+    .enum(["pending", "approved", "rejected"])
+    .optional()
+    .describe("Filter by status (default: approved + pending)"),
 });
 
 export const ListProductsResponseItem = zod

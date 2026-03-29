@@ -77,6 +77,12 @@ paths:
           in: query
           schema:
             type: integer
+        - name: status
+          in: query
+          description: "Filter by status (default: approved + pending)"
+          schema:
+            type: string
+            enum: [pending, approved, rejected]
       responses:
         "200":
           description: OK

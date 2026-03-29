@@ -346,7 +346,20 @@ export type ListProductsParams = {
   minCacao?: number;
   maxCacao?: number;
   sweetnessLevel?: number;
+  /**
+   * Filter by status (default: approved + pending)
+   */
+  status?: ListProductsStatus;
 };
+
+export type ListProductsStatus =
+  (typeof ListProductsStatus)[keyof typeof ListProductsStatus];
+
+export const ListProductsStatus = {
+  pending: "pending",
+  approved: "approved",
+  rejected: "rejected",
+} as const;
 
 export type CheckProductDuplicatesParams = {
   name: string;

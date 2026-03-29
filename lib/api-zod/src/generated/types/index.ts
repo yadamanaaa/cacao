@@ -31,6 +31,7 @@ export * from "./healthStatus";
 export * from "./listAllReports200";
 export * from "./listBrandsParams";
 export * from "./listProductsParams";
+export * from "./listProductsStatus";
 export * from "./loginBody";
 export * from "./mergeBrands200";
 export * from "./mergeBrandsBody";
