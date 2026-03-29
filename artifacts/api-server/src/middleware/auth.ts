@@ -9,7 +9,7 @@ declare global {
 }
 
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
-  const userId = (req.session as Record<string, unknown>)?.userId;
+  const userId = req.session?.userId;
   if (!userId || typeof userId !== "number") {
     res.status(401).json({ error: "ログインが必要です" });
     return;

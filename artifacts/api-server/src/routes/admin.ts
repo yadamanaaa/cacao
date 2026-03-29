@@ -7,7 +7,7 @@ import { requireAdmin } from "../middleware/admin";
 const router: IRouter = Router();
 
 router.patch("/admin/products/:id/status", requireAuth, requireAdmin, async (req, res): Promise<void> => {
-  const id = parseInt(req.params.id, 10);
+  const id = parseInt(String(req.params.id), 10);
   if (isNaN(id)) {
     res.status(400).json({ error: "Invalid product ID" });
     return;
@@ -34,7 +34,7 @@ router.patch("/admin/products/:id/status", requireAuth, requireAdmin, async (req
 });
 
 router.patch("/admin/brands/:id/status", requireAuth, requireAdmin, async (req, res): Promise<void> => {
-  const id = parseInt(req.params.id, 10);
+  const id = parseInt(String(req.params.id), 10);
   if (isNaN(id)) {
     res.status(400).json({ error: "Invalid brand ID" });
     return;
@@ -61,7 +61,7 @@ router.patch("/admin/brands/:id/status", requireAuth, requireAdmin, async (req, 
 });
 
 router.delete("/admin/reviews/:id", requireAuth, requireAdmin, async (req, res): Promise<void> => {
-  const id = parseInt(req.params.id, 10);
+  const id = parseInt(String(req.params.id), 10);
   if (isNaN(id)) {
     res.status(400).json({ error: "Invalid review ID" });
     return;
@@ -86,7 +86,7 @@ router.get("/admin/review-reports", requireAuth, requireAdmin, async (_req, res)
 });
 
 router.patch("/admin/review-reports/:id/status", requireAuth, requireAdmin, async (req, res): Promise<void> => {
-  const id = parseInt(req.params.id, 10);
+  const id = parseInt(String(req.params.id), 10);
   if (isNaN(id)) {
     res.status(400).json({ error: "Invalid report ID" });
     return;
@@ -118,7 +118,7 @@ router.get("/admin/duplicate-reports", requireAuth, requireAdmin, async (_req, r
 });
 
 router.patch("/admin/duplicate-reports/:id/status", requireAuth, requireAdmin, async (req, res): Promise<void> => {
-  const id = parseInt(req.params.id, 10);
+  const id = parseInt(String(req.params.id), 10);
   if (isNaN(id)) {
     res.status(400).json({ error: "Invalid report ID" });
     return;

@@ -47,7 +47,7 @@ function validateReviewInput(body: Record<string, unknown>): { success: true; da
 const router: IRouter = Router();
 
 router.get("/products/:id/reviews", async (req, res): Promise<void> => {
-  const productId = parseInt(req.params.id, 10);
+  const productId = parseInt(String(req.params.id), 10);
   if (isNaN(productId)) {
     res.status(400).json({ error: "Invalid product ID" });
     return;
@@ -109,7 +109,7 @@ router.get("/my/reviews", requireAuth, async (req, res): Promise<void> => {
 
 router.post("/products/:id/reviews", requireAuth, async (req, res): Promise<void> => {
   const userId = req.userId!;
-  const productId = parseInt(req.params.id, 10);
+  const productId = parseInt(String(req.params.id), 10);
   if (isNaN(productId)) {
     res.status(400).json({ error: "Invalid product ID" });
     return;
@@ -169,7 +169,7 @@ router.post("/products/:id/reviews", requireAuth, async (req, res): Promise<void
 
 router.delete("/reviews/:id", requireAuth, async (req, res): Promise<void> => {
   const userId = req.userId!;
-  const id = parseInt(req.params.id, 10);
+  const id = parseInt(String(req.params.id), 10);
   if (isNaN(id)) {
     res.status(400).json({ error: "Invalid review ID" });
     return;
