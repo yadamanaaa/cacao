@@ -162,8 +162,10 @@ router.post("/admin/products/merge", requireAuth, requireAdmin, async (req, res)
     return;
   }
 
-  await db.update(reviewsTable).set({ productId: keepId }).where(eq(reviewsTable.productId, mergeId));
-  await db.delete(productsTable).where(eq(productsTable.id, mergeId));
+  await db.transaction(async (tx) => {
+    await tx.update(reviewsTable).set({ productId: keepId }).where(eq(reviewsTable.productId, mergeId));
+    await tx.delete(productsTable).where(eq(productsTable.id, mergeId));
+  });
 
   res.json({ message: "Products merged", keptId: keepId, removedId: mergeId });
 });
@@ -186,8 +188,10 @@ router.post("/admin/brands/merge", requireAuth, requireAdmin, async (req, res): 
     return;
   }
 
-  await db.update(productsTable).set({ brandId: keepId }).where(eq(productsTable.brandId, mergeId));
-  await db.delete(brandsTable).where(eq(brandsTable.id, mergeId));
+  await db.transaction(async (tx) => {
+    await tx.update(productsTable).set({ brandId: keepId }).where(eq(productsTable.brandId, mergeId));
+    await tx.delete(brandsTable).where(eq(brandsTable.id, mergeId));
+  });
 
   res.json({ message: "Brands merged", keptId: keepId, removedId: mergeId });
 });

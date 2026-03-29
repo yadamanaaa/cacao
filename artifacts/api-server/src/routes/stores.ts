@@ -100,7 +100,17 @@ router.post("/stores", requireAuth, async (req, res): Promise<void> => {
     .where(eq(storesTable.placeId, placeId));
 
   if (existing) {
-    res.json(existing);
+    const [updated] = await db
+      .update(storesTable)
+      .set({
+        name,
+        address: address ?? existing.address,
+        lat: lat ?? existing.lat,
+        lng: lng ?? existing.lng,
+      })
+      .where(eq(storesTable.placeId, placeId))
+      .returning();
+    res.json(updated);
     return;
   }
 
