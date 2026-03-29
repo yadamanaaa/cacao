@@ -10,9 +10,11 @@ import { type ReactNode } from "react";
 import Home from "@/pages/home";
 import SearchPage from "@/pages/search";
 import ComparePage from "@/pages/compare";
-import ChocolateDetailPage from "@/pages/chocolate-detail";
+import ProductDetailPage from "@/pages/product-detail";
+import ProductRegisterPage from "@/pages/product-register";
 import CollectionPage from "@/pages/collection";
 import DiagnosisPage from "@/pages/diagnosis";
+import AdminPage from "@/pages/admin";
 import LoginPage from "@/pages/login";
 import RegisterPage from "@/pages/register";
 import MyPage from "@/pages/mypage";
@@ -34,6 +36,14 @@ function RequireAuth({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+function RequireAdmin({ children }: { children: ReactNode }) {
+  const { user, isLoading } = useAuth();
+  if (isLoading) return <div className="py-20 text-center text-muted-foreground">読み込み中...</div>;
+  if (!user) return <Redirect to="/login" />;
+  if (!user.isAdmin) return <Redirect to="/" />;
+  return <>{children}</>;
+}
+
 function GuestOnly({ children }: { children: ReactNode }) {
   const { user, isLoading } = useAuth();
   if (isLoading) return <div className="py-20 text-center text-muted-foreground">読み込み中...</div>;
@@ -50,9 +60,11 @@ function Router() {
         <Route path="/">{() => <RequireAuth><Home /></RequireAuth>}</Route>
         <Route path="/search">{() => <RequireAuth><SearchPage /></RequireAuth>}</Route>
         <Route path="/compare">{() => <RequireAuth><ComparePage /></RequireAuth>}</Route>
-        <Route path="/chocolate/:id">{() => <RequireAuth><ChocolateDetailPage /></RequireAuth>}</Route>
+        <Route path="/product/register">{() => <RequireAuth><ProductRegisterPage /></RequireAuth>}</Route>
+        <Route path="/product/:id">{() => <RequireAuth><ProductDetailPage /></RequireAuth>}</Route>
         <Route path="/collection">{() => <RequireAuth><CollectionPage /></RequireAuth>}</Route>
         <Route path="/diagnosis">{() => <RequireAuth><DiagnosisPage /></RequireAuth>}</Route>
+        <Route path="/admin">{() => <RequireAdmin><AdminPage /></RequireAdmin>}</Route>
         <Route path="/mypage">{() => <RequireAuth><MyPage /></RequireAuth>}</Route>
         <Route component={NotFound} />
       </Switch>

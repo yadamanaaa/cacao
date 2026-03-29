@@ -42,9 +42,13 @@ artifacts-monorepo/
 A Japanese-language chocolate recommendation and collection app with 4 main pages:
 
 1. **おすすめ (/)** - Mood/scene-based recommendations with drink pairing, sweetness preference, and budget selector
-2. **図鑑 (/search)** - Chocolate encyclopedia with search + filters
-3. **マイリスト (/collection)** - Track eaten & wishlist chocolates
-4. **診断 (/diagnosis)** - Personality & mood/condition diagnosis
+2. **図鑑 (/search)** - Product catalog with search, brand/cacao/sweetness filters, compare selection, product registration link
+3. **商品詳細 (/product/:id)** - Product detail with info, sensory average, reviews, review reporting, review form with optional shop picker
+4. **商品登録 (/product/register)** - Search-first product registration with duplicate check, brand selection/creation
+5. **マイリスト (/collection)** - User's review history with delete capability
+6. **診断 (/diagnosis)** - Personality & mood diagnosis
+7. **比較 (/compare)** - Side-by-side product comparison table
+8. **管理 (/admin)** - Admin dashboard with tabs: product/brand approval, review report handling, duplicate report resolution (RequireAdmin guard)
 
 ### Data Architecture (v2 — Brand/Product/Store/Review split)
 

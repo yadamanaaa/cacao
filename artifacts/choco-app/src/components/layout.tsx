@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Heart, Library, Sparkles, BookOpen, User } from "lucide-react";
+import { Heart, Library, Sparkles, BookOpen, User, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -27,14 +27,30 @@ export function Layout({ children }: LayoutProps) {
           <Link href="/" className="font-serif text-xl font-bold text-primary flex items-center gap-2">
             <span className="text-2xl">🍫</span> Cacaolog
           </Link>
-          {user && (
-            <Link href="/mypage" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-              <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
-                <User className="w-4 h-4 text-primary" />
-              </div>
-              <span className="hidden md:inline">{user.nickname}</span>
-            </Link>
-          )}
+          <div className="flex items-center gap-3">
+            {user?.isAdmin && (
+              <Link
+                href="/admin"
+                className={cn(
+                  "flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-full transition-colors",
+                  location === "/admin"
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <Shield className="w-4 h-4" />
+                <span className="hidden md:inline">管理</span>
+              </Link>
+            )}
+            {user && (
+              <Link href="/mypage" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+                  <User className="w-4 h-4 text-primary" />
+                </div>
+                <span className="hidden md:inline">{user.nickname}</span>
+              </Link>
+            )}
+          </div>
         </div>
       </header>
 

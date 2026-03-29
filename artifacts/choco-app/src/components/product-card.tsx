@@ -1,31 +1,39 @@
 import { Link } from "wouter";
-import { Plus, Check, MapPin, Percent } from "lucide-react";
-import { type Chocolate } from "@workspace/api-client-react";
+import { Plus, Check, MapPin, Percent, AlertTriangle } from "lucide-react";
+import { type ProductWithBrand } from "@workspace/api-client-react";
 import { useCompare } from "@/hooks/use-compare-store";
 import { cn } from "@/lib/utils";
 
-interface ChocolateCardProps {
-  chocolate: Chocolate;
+interface ProductCardProps {
+  product: ProductWithBrand;
   showCompare?: boolean;
 }
 
-export function ChocolateCard({ chocolate, showCompare = true }: ChocolateCardProps) {
+export function ProductCard({ product, showCompare = true }: ProductCardProps) {
   const { toggleCompare, isComparing } = useCompare();
-  const comparing = isComparing(chocolate.id);
+  const comparing = isComparing(product.id);
+  const isPending = product.status === "pending";
 
   return (
     <div className="group relative bg-card rounded-2xl overflow-hidden border border-border/50 shadow-sm hover:shadow-xl hover:border-primary/20 transition-all duration-300 flex flex-col h-full">
+      {isPending && (
+        <div className="absolute top-3 left-3 z-10 flex items-center gap-1 px-2 py-1 rounded-full bg-yellow-900/80 text-yellow-300 text-[10px] font-medium backdrop-blur-md">
+          <AlertTriangle className="w-3 h-3" />
+          未確認の商品です
+        </div>
+      )}
+
       {showCompare && (
         <button
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            toggleCompare(chocolate.id);
+            toggleCompare(product.id);
           }}
           className={cn(
             "absolute top-3 right-3 z-10 p-2 rounded-full backdrop-blur-md transition-all duration-300 shadow-sm",
-            comparing 
-              ? "bg-primary text-primary-foreground" 
+            comparing
+              ? "bg-primary text-primary-foreground"
               : "bg-background/80 text-muted-foreground hover:bg-background hover:text-primary"
           )}
         >
@@ -33,12 +41,12 @@ export function ChocolateCard({ chocolate, showCompare = true }: ChocolateCardPr
         </button>
       )}
 
-      <Link href={`/chocolate/${chocolate.id}`} className="flex flex-col h-full">
+      <Link href={`/product/${product.id}`} className="flex flex-col h-full">
         <div className="aspect-[4/3] w-full bg-muted/30 relative overflow-hidden">
-          {chocolate.imageUrl ? (
-            <img 
-              src={chocolate.imageUrl} 
-              alt={chocolate.name}
+          {product.imageUrl ? (
+            <img
+              src={product.imageUrl}
+              alt={product.name}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
           ) : (
@@ -48,33 +56,37 @@ export function ChocolateCard({ chocolate, showCompare = true }: ChocolateCardPr
           )}
           <div className="absolute bottom-2 left-2 flex gap-2">
             <span className="bg-background/90 backdrop-blur text-xs font-medium px-2 py-1 rounded-md text-foreground shadow-sm">
-              {chocolate.category}
+              {product.category}
             </span>
           </div>
         </div>
 
         <div className="p-4 flex flex-col flex-1">
           <p className="text-xs text-muted-foreground font-medium mb-1 tracking-wider uppercase">
-            {chocolate.brand}
+            {product.brandName}
           </p>
           <h3 className="font-serif text-lg font-bold text-foreground leading-tight mb-3 line-clamp-2">
-            {chocolate.name}
+            {product.name}
           </h3>
-          
+
           <div className="mt-auto flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
-            <div className="flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-primary/60" />
-              <span>{chocolate.origin}</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Percent className="w-4 h-4 text-primary/60" />
-              <span>{chocolate.cacaoPercentage}%</span>
-            </div>
+            {product.origin && (
+              <div className="flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-primary/60" />
+                <span>{product.origin}</span>
+              </div>
+            )}
+            {product.cacaoPercentage && (
+              <div className="flex items-center gap-1.5">
+                <Percent className="w-4 h-4 text-primary/60" />
+                <span>{product.cacaoPercentage}%</span>
+              </div>
+            )}
           </div>
-          
-          {chocolate.flavorProfile && chocolate.flavorProfile.length > 0 && (
+
+          {product.flavorProfile && product.flavorProfile.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-1.5">
-              {chocolate.flavorProfile.slice(0, 3).map((flavor, i) => (
+              {product.flavorProfile.slice(0, 3).map((flavor, i) => (
                 <span key={i} className="text-[10px] px-2 py-0.5 rounded-full bg-secondary/30 text-secondary-foreground">
                   {flavor}
                 </span>

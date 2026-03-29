@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, ArrowRight, Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ChocolateCard } from "@/components/chocolate-card";
+import { ProductCard } from "@/components/product-card";
 import { useGetRecommendations } from "@workspace/api-client-react";
 
 const MOOD_CARDS = [
@@ -103,9 +103,9 @@ export default function Home() {
     <div className="space-y-12">
       <section className="relative rounded-3xl overflow-hidden shadow-2xl bg-card border border-border">
         <div className="absolute inset-0">
-          <img 
-            src={`${import.meta.env.BASE_URL}images/hero-chocolate.png`} 
-            alt="Delicious poured chocolate" 
+          <img
+            src={`${import.meta.env.BASE_URL}images/hero-chocolate.png`}
+            alt="Delicious poured chocolate"
             className="w-full h-full object-cover opacity-40"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-card/95 via-card/60 to-transparent" />
@@ -123,7 +123,7 @@ export default function Home() {
 
       <AnimatePresence mode="wait">
         {!showResults ? (
-          <motion.section 
+          <motion.section
             key="selection"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -309,10 +309,10 @@ export default function Home() {
                     {recommendMutation.data.reason}
                   </p>
                 </div>
-                
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {recommendMutation.data.chocolates.map((choco) => (
-                    <ChocolateCard key={choco.id} chocolate={choco} />
+                    <ProductCard key={choco.id} product={choco} showCompare={false} />
                   ))}
                 </div>
                 {recommendMutation.data.chocolates.length === 0 && (

@@ -1,8 +1,8 @@
 import { useState, useMemo } from "react";
 import { Link } from "wouter";
-import { Search as SearchIcon, ArrowRightLeft } from "lucide-react";
-import { useListChocolates, useListOrigins, useListBrands } from "@workspace/api-client-react";
-import { ChocolateCard } from "@/components/chocolate-card";
+import { Search as SearchIcon, ArrowRightLeft, PlusCircle } from "lucide-react";
+import { useListProducts, useListBrands } from "@workspace/api-client-react";
+import { ProductCard } from "@/components/product-card";
 import { Button } from "@/components/ui/button";
 import { useCompare } from "@/hooks/use-compare-store";
 import { cn } from "@/lib/utils";
@@ -23,70 +23,41 @@ const SWEETNESS_OPTIONS = [
   { label: "しっかり甘い（4-5）", value: 4 },
 ];
 
-const PRICE_RANGES = [
-  { label: "すべて", max: undefined },
-  { label: "〜¥500", max: 500 },
-  { label: "¥500〜¥1,000", min: 500, max: 1000 },
-  { label: "¥1,000〜¥2,000", min: 1000, max: 2000 },
-  { label: "¥2,000〜", min: 2000, max: undefined },
-];
-
-function parsePrice(p: string | null | undefined): number | null {
-  if (!p) return null;
-  const n = parseInt(p.replace(/[^0-9]/g, ""), 10);
-  return isNaN(n) ? null : n;
-}
-
 export default function SearchPage() {
   const [q, setQ] = useState("");
-  const [brand, setBrand] = useState<string>("");
-  const [origin, setOrigin] = useState<string>("");
+  const [brandId, setBrandId] = useState<string>("");
   const [cacaoRange, setCacaoRange] = useState(0);
   const [sweetnessFilter, setSweetnessFilter] = useState(0);
-  const [priceRange, setPriceRange] = useState(0);
 
   const { compareIds, clearCompare } = useCompare();
 
   const cacao = CACAO_RANGES[cacaoRange];
-  const { data: chocolates, isLoading } = useListChocolates({
+  const { data: products, isLoading } = useListProducts({
     q: q || undefined,
-    origin: origin || undefined,
-    brand: brand || undefined,
+    brandId: brandId ? Number(brandId) : undefined,
     minCacao: cacao.min,
     maxCacao: cacao.max,
   });
 
-  const { data: origins } = useListOrigins();
   const { data: brands } = useListBrands();
 
   const filtered = useMemo(() => {
-    if (!chocolates) return [];
-    let result = chocolates;
+    if (!products) return [];
+    let result = [...products];
 
     const sw = SWEETNESS_OPTIONS[sweetnessFilter];
     if (sw.value > 0) {
       if (sw.value <= 2) {
-        result = result.filter((c) => c.sweetnessLevel !== null && c.sweetnessLevel !== undefined && c.sweetnessLevel <= 2);
+        result = result.filter((c) => c.sweetnessLevel != null && c.sweetnessLevel <= 2);
       } else if (sw.value === 3) {
         result = result.filter((c) => c.sweetnessLevel === 3);
       } else {
-        result = result.filter((c) => c.sweetnessLevel !== null && c.sweetnessLevel !== undefined && c.sweetnessLevel >= 4);
+        result = result.filter((c) => c.sweetnessLevel != null && c.sweetnessLevel >= 4);
       }
     }
 
-    const pr = PRICE_RANGES[priceRange];
-    if (pr.max !== undefined || (pr as any).min !== undefined) {
-      result = result.filter((c) => {
-        const price = parsePrice(c.price);
-        if (price === null) return false;
-        if ((pr as any).min !== undefined && price < (pr as any).min) return false;
-        if (pr.max !== undefined && price > pr.max) return false;
-        return true;
-      });
-    }
-
     return result;
-  }, [chocolates, sweetnessFilter, priceRange]);
+  }, [products, sweetnessFilter]);
 
   return (
     <div className="space-y-8 pb-20">
@@ -95,41 +66,35 @@ export default function SearchPage() {
         <h1 className="font-serif text-3xl font-bold text-foreground">チョコレート図鑑</h1>
       </div>
 
-      <div className="relative">
-        <SearchIcon className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-        <input
-          type="text"
-          placeholder="名前・ブランド・産地・タグで検索..."
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          className="w-full pl-14 pr-4 py-4 rounded-2xl bg-card border border-border focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all outline-none text-foreground placeholder:text-muted-foreground"
-        />
+      <div className="flex gap-3">
+        <div className="relative flex-1">
+          <SearchIcon className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+          <input
+            type="text"
+            placeholder="名前・ブランド・産地・タグで検索..."
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            className="w-full pl-14 pr-4 py-4 rounded-2xl bg-card border border-border focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all outline-none text-foreground placeholder:text-muted-foreground"
+          />
+        </div>
+        <Button asChild className="rounded-2xl py-4 px-5 h-auto">
+          <Link href="/product/register">
+            <PlusCircle className="w-5 h-5 mr-2" /> 商品を登録
+          </Link>
+        </Button>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div>
           <label className="block text-xs font-medium text-muted-foreground mb-1.5">ブランド</label>
           <select
-            value={brand}
-            onChange={(e) => setBrand(e.target.value)}
+            value={brandId}
+            onChange={(e) => setBrandId(e.target.value)}
             className="w-full px-3 py-2.5 rounded-xl border border-border bg-card text-foreground outline-none focus:border-primary text-sm"
           >
             <option value="">すべて</option>
             {brands?.map((b) => (
-              <option key={b} value={b}>{b}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-muted-foreground mb-1.5">産地</label>
-          <select
-            value={origin}
-            onChange={(e) => setOrigin(e.target.value)}
-            className="w-full px-3 py-2.5 rounded-xl border border-border bg-card text-foreground outline-none focus:border-primary text-sm"
-          >
-            <option value="">すべて</option>
-            {origins?.map((o) => (
-              <option key={o} value={o}>{o}</option>
+              <option key={b.id} value={b.id}>{b.name}</option>
             ))}
           </select>
         </div>
@@ -157,18 +122,6 @@ export default function SearchPage() {
             ))}
           </select>
         </div>
-        <div>
-          <label className="block text-xs font-medium text-muted-foreground mb-1.5">価格帯</label>
-          <select
-            value={priceRange}
-            onChange={(e) => setPriceRange(Number(e.target.value))}
-            className="w-full px-3 py-2.5 rounded-xl border border-border bg-card text-foreground outline-none focus:border-primary text-sm"
-          >
-            {PRICE_RANGES.map((r, i) => (
-              <option key={i} value={i}>{r.label}</option>
-            ))}
-          </select>
-        </div>
       </div>
 
       {isLoading ? (
@@ -179,8 +132,8 @@ export default function SearchPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((choco) => (
-            <ChocolateCard key={choco.id} chocolate={choco} />
+          {filtered.map((product) => (
+            <ProductCard key={product.id} product={product} />
           ))}
           {filtered.length === 0 && (
             <div className="col-span-full py-20 text-center text-muted-foreground">

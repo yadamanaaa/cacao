@@ -11,6 +11,7 @@ interface UserProfile {
   flavorPreferences: string[];
   avgPurchasePrice: string | null;
   favoriteBrands: string | null;
+  isAdmin: boolean;
   createdAt: string;
   updatedAt: string;
 }

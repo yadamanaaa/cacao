@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Star } from "lucide-react";
-import { useCreateChocolateReview, getListChocolateReviewsQueryKey } from "@workspace/api-client-react";
+import { useCreateReview, getListProductReviewsQueryKey } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
@@ -93,14 +93,14 @@ function TagSelector({
 }
 
 interface ReviewFormProps {
-  chocolateId: number;
-  logId?: number;
-  chocolateName?: string;
+  productId: number;
+  productName?: string;
+  storeId?: string;
   onSuccess?: () => void;
   compact?: boolean;
 }
 
-export function ReviewForm({ chocolateId, logId, chocolateName, onSuccess, compact }: ReviewFormProps) {
+export function ReviewForm({ productId, productName, storeId, onSuccess, compact }: ReviewFormProps) {
   const [rating, setRating] = useState(0);
   const [sweetness, setSweetness] = useState(3);
   const [bitterness, setBitterness] = useState(3);
@@ -111,7 +111,7 @@ export function ReviewForm({ chocolateId, logId, chocolateName, onSuccess, compa
   const [comment, setComment] = useState("");
   const [reviewedAt, setReviewedAt] = useState(new Date().toISOString().split("T")[0]);
 
-  const addReviewMutation = useCreateChocolateReview();
+  const createReviewMutation = useCreateReview();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -120,25 +120,25 @@ export function ReviewForm({ chocolateId, logId, chocolateName, onSuccess, compa
       toast({ title: "総合評価を選んでください", variant: "destructive" });
       return;
     }
-    addReviewMutation.mutate(
+    createReviewMutation.mutate(
       {
-        id: chocolateId,
+        id: productId,
         data: {
-          logId: logId ?? null,
           rating,
           sweetness,
           bitterness,
           textures,
-          acidType: acidType || null,
+          acidType: acidType || undefined,
           fillings,
           pairingDrinks,
-          comment: comment || null,
+          comment: comment || undefined,
+          storeId: storeId || undefined,
           reviewedAt: new Date(reviewedAt + "T00:00:00").toISOString(),
         },
       },
       {
         onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getListChocolateReviewsQueryKey(chocolateId) });
+          queryClient.invalidateQueries({ queryKey: getListProductReviewsQueryKey(productId) });
           toast({ title: "レビューを投稿しました！" });
           setRating(0);
           setSweetness(3);
@@ -156,10 +156,10 @@ export function ReviewForm({ chocolateId, logId, chocolateName, onSuccess, compa
 
   return (
     <div className={`bg-card border border-border rounded-2xl ${compact ? "p-4" : "p-6"} space-y-6`}>
-      {chocolateName && (
-        <h3 className="font-serif text-xl font-bold">{chocolateName} を評価</h3>
+      {productName && (
+        <h3 className="font-serif text-xl font-bold">{productName} を評価</h3>
       )}
-      {!chocolateName && (
+      {!productName && (
         <h3 className="font-serif text-xl font-bold">このチョコレートを評価する</h3>
       )}
 
@@ -213,7 +213,7 @@ export function ReviewForm({ chocolateId, logId, chocolateName, onSuccess, compa
       <Button
         className="w-full rounded-2xl py-6 text-base font-bold"
         onClick={handleSubmit}
-        disabled={addReviewMutation.isPending}
+        disabled={createReviewMutation.isPending}
       >
         レビューを投稿する →
       </Button>

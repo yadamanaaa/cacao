@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, ArrowRight, CheckCircle2 } from "lucide-react";
 import { useGetDiagnosis } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
-import { ChocolateCard } from "@/components/chocolate-card";
+import { ProductCard } from "@/components/product-card";
 
 const QUIZZES = {
   personality: [
@@ -14,7 +14,7 @@ const QUIZZES = {
     { id: "p5", text: "チョコにかける予算は？", options: [{ id: "A", text: "コスパ重視（〜¥500）" }, { id: "B", text: "たまの贅沢（¥500〜¥1,500）" }, { id: "C", text: "最高品質を求めたい（¥1,500〜）" }] },
     { id: "p6", text: "ブランドへのこだわりは？", options: [{ id: "A", text: "好きなブランドがある" }, { id: "B", text: "特にこだわらない" }, { id: "C", text: "新しいブランドを開拓したい" }] },
   ],
-  mood_condition: [
+  mood: [
     { id: "m1", text: "今の疲労度は？", options: [{ id: "A", text: "クタクタ" }, { id: "B", text: "ちょっと疲れた" }, { id: "C", text: "元気いっぱい" }] },
     { id: "m2", text: "どんな甘さが欲しい？", options: [{ id: "A", text: "ガツンと甘い" }, { id: "B", text: "控えめ" }, { id: "C", text: "苦味が欲しい" }] },
     { id: "m3", text: "今どんなシーン？", options: [{ id: "A", text: "仕事・勉強の合間" }, { id: "B", text: "リラックスタイム" }, { id: "C", text: "食後のデザート" }, { id: "D", text: "小腹が空いた" }] },
@@ -25,13 +25,13 @@ const QUIZZES = {
 };
 
 export default function DiagnosisPage() {
-  const [quizType, setQuizType] = useState<"personality" | "mood_condition" | null>(null);
+  const [quizType, setQuizType] = useState<"personality" | "mood" | null>(null);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<{questionId: string, answer: string}[]>([]);
   
   const diagnosisMutation = useGetDiagnosis();
 
-  const handleStart = (type: "personality" | "mood_condition") => {
+  const handleStart = (type: "personality" | "mood") => {
     setQuizType(type);
     setStep(0);
     setAnswers([]);
@@ -95,7 +95,7 @@ export default function DiagnosisPage() {
             </Button>
           </div>
 
-          <div className="bg-card border-2 border-border hover:border-secondary p-8 rounded-3xl transition-all cursor-pointer group" onClick={() => handleStart("mood_condition")}>
+          <div className="bg-card border-2 border-border hover:border-secondary p-8 rounded-3xl transition-all cursor-pointer group" onClick={() => handleStart("mood")}>
             <div className="w-16 h-16 bg-secondary/20 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
               <span className="text-3xl">🌿</span>
             </div>
@@ -212,7 +212,7 @@ export default function DiagnosisPage() {
                 <h3 className="font-serif text-2xl font-bold mb-6 text-center">おすすめのチョコレート</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   {diagnosisMutation.data.recommendedChocolates.map(choco => (
-                    <ChocolateCard key={choco.id} chocolate={choco} showCompare={false} />
+                    <ProductCard key={choco.id} product={choco} showCompare={false} />
                   ))}
                 </div>
               </div>

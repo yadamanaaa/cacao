@@ -1,45 +1,57 @@
 import { useState, useRef, useEffect } from "react";
-import { MapPin, Search, X, Loader2 } from "lucide-react";
-import { usePlacesAutocomplete, useGetPlaceDetail } from "@workspace/api-client-react";
+import { MapPin, X, Loader2 } from "lucide-react";
+import { usePlacesAutocomplete, useGetPlaceDetails, useCreateStore } from "@workspace/api-client-react";
 
-interface ShopData {
-  shopName: string;
-  shopPlaceId: string;
-  shopLat: number;
-  shopLng: number;
+interface StoreData {
+  placeId: string;
+  name: string;
+  address?: string;
+  lat?: number;
+  lng?: number;
 }
 
 interface ShopPickerProps {
-  value: ShopData | null;
-  onChange: (shop: ShopData | null) => void;
+  value: StoreData | null;
+  onChange: (store: StoreData | null) => void;
 }
 
 export function ShopPicker({ value, onChange }: ShopPickerProps) {
-  const [input, setInput] = useState(value?.shopName || "");
+  const [input, setInput] = useState(value?.name || "");
   const [showDropdown, setShowDropdown] = useState(false);
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const createStoreMutation = useCreateStore();
 
   const shouldSearch = input.length >= 2 && showDropdown && !selectedPlaceId;
   const { data: predictions, isFetching: isSearching } = usePlacesAutocomplete(
     { input },
-    { query: { enabled: shouldSearch, queryKey: ["placesAutocomplete", input] as const } as any }
+    { query: { enabled: shouldSearch } as any }
   );
 
-  const { data: placeDetail } = useGetPlaceDetail(
+  const { data: placeDetail } = useGetPlaceDetails(
     selectedPlaceId || "",
-    { query: { enabled: !!selectedPlaceId, queryKey: ["placeDetail", selectedPlaceId] as const } as any }
+    { query: { enabled: !!selectedPlaceId } as any }
   );
 
   useEffect(() => {
     if (placeDetail && selectedPlaceId) {
-      const shop: ShopData = {
-        shopName: placeDetail.name,
-        shopPlaceId: placeDetail.placeId,
-        shopLat: placeDetail.lat,
-        shopLng: placeDetail.lng,
+      const store: StoreData = {
+        placeId: placeDetail.placeId,
+        name: placeDetail.name,
+        address: placeDetail.address ?? undefined,
+        lat: placeDetail.lat ?? undefined,
+        lng: placeDetail.lng ?? undefined,
       };
-      onChange(shop);
+      createStoreMutation.mutate({
+        data: {
+          placeId: store.placeId,
+          name: store.name,
+          address: store.address,
+          lat: store.lat,
+          lng: store.lng,
+        },
+      });
+      onChange(store);
       setInput(placeDetail.name);
       setSelectedPlaceId(null);
       setShowDropdown(false);
@@ -68,18 +80,6 @@ export function ShopPicker({ value, onChange }: ShopPickerProps) {
     setSelectedPlaceId(null);
   };
 
-  const handleManualInput = () => {
-    if (input.trim() && !value) {
-      onChange({
-        shopName: input.trim(),
-        shopPlaceId: "",
-        shopLat: 0,
-        shopLng: 0,
-      });
-      setShowDropdown(false);
-    }
-  };
-
   return (
     <div ref={containerRef} className="relative">
       <div className="relative">
@@ -93,9 +93,6 @@ export function ShopPicker({ value, onChange }: ShopPickerProps) {
             if (value) onChange(null);
           }}
           onFocus={() => setShowDropdown(true)}
-          onBlur={() => {
-            setTimeout(handleManualInput, 200);
-          }}
           placeholder="店名を入力..."
           className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-card border border-border text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all"
         />
@@ -112,11 +109,9 @@ export function ShopPicker({ value, onChange }: ShopPickerProps) {
       {value && (
         <div className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground">
           <MapPin className="w-3 h-3 text-primary" />
-          <span className="font-medium text-primary">{value.shopName}</span>
-          {value.shopLat !== 0 && (
-            <span className="text-[10px] opacity-60">
-              ({value.shopLat.toFixed(4)}, {value.shopLng.toFixed(4)})
-            </span>
+          <span className="font-medium text-primary">{value.name}</span>
+          {value.address && (
+            <span className="text-[10px] opacity-60">{value.address}</span>
           )}
         </div>
       )}
@@ -148,8 +143,31 @@ export function ShopPicker({ value, onChange }: ShopPickerProps) {
               </button>
             ))
           ) : !isSearching && predictions && predictions.length === 0 ? (
-            <div className="p-3 text-sm text-muted-foreground text-center">
-              候補が見つかりません。そのまま入力してEnterで登録できます。
+            <div className="p-3">
+              <p className="text-sm text-muted-foreground text-center mb-2">候補が見つかりません</p>
+              <button
+                className="w-full text-left px-4 py-3 hover:bg-primary/5 rounded-lg transition-colors"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  const manualStore: StoreData = {
+                    placeId: `manual_${Date.now()}`,
+                    name: input,
+                  };
+                  createStoreMutation.mutate({
+                    data: {
+                      placeId: manualStore.placeId,
+                      name: manualStore.name,
+                    },
+                  });
+                  onChange(manualStore);
+                  setShowDropdown(false);
+                }}
+              >
+                <div className="flex items-start gap-3">
+                  <MapPin className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
+                  <p className="text-sm text-foreground">「{input}」をそのまま登録する</p>
+                </div>
+              </button>
             </div>
           ) : null}
         </div>
