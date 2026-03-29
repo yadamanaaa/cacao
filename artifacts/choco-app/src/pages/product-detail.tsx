@@ -29,6 +29,7 @@ export default function ProductDetailPage() {
     lat?: number;
     lng?: number;
   } | null>(null);
+  const [storeReady, setStoreReady] = useState(false);
   const [reportingReviewId, setReportingReviewId] = useState<number | null>(null);
   const [reportReason, setReportReason] = useState("");
   const reportMutation = useCreateReviewReport();
@@ -195,6 +196,12 @@ export default function ProductDetailPage() {
                     <Flag className="w-3.5 h-3.5" />
                   </button>
                 </div>
+                {review.storeId && (
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
+                    <MapPin className="w-3 h-3 text-primary/60" />
+                    <span>購入店舗あり</span>
+                  </div>
+                )}
                 {review.comment && (
                   <p className="text-sm text-foreground/80 mb-2">{review.comment}</p>
                 )}
@@ -253,12 +260,23 @@ export default function ProductDetailPage() {
           </button>
           {showShopPicker && (
             <div className="mt-3">
-              <ShopPicker value={storeData} onChange={setStoreData} />
+              <ShopPicker
+                value={storeData}
+                onChange={(s) => {
+                  setStoreData(s);
+                  if (!s) setStoreReady(false);
+                }}
+                onStoreReady={() => setStoreReady(true)}
+              />
             </div>
           )}
         </div>
         <div>
-          <ReviewForm productId={id} storeId={storeData?.placeId} />
+          <ReviewForm
+            productId={id}
+            storeId={storeData?.placeId}
+            disabled={!!storeData && !storeReady}
+          />
         </div>
       </section>
     </div>

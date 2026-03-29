@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { ArrowLeft, Search, AlertTriangle, CheckCircle } from "lucide-react";
 import {
   useCheckProductDuplicates,
+  getCheckProductDuplicatesQueryKey,
   useListBrands,
   useCreateProduct,
   useCreateBrand,
@@ -32,7 +33,7 @@ export default function ProductRegisterPage() {
 
   const { data: duplicates } = useCheckProductDuplicates(
     { name: debouncedName },
-    { query: { enabled: debouncedName.length >= 2 } as any }
+    { query: { queryKey: getCheckProductDuplicatesQueryKey({ name: debouncedName }), enabled: debouncedName.length >= 2 } }
   );
   const { data: brands } = useListBrands();
   const createProductMutation = useCreateProduct();

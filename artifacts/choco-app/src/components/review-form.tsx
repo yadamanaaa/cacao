@@ -98,9 +98,10 @@ interface ReviewFormProps {
   storeId?: string;
   onSuccess?: () => void;
   compact?: boolean;
+  disabled?: boolean;
 }
 
-export function ReviewForm({ productId, productName, storeId, onSuccess, compact }: ReviewFormProps) {
+export function ReviewForm({ productId, productName, storeId, onSuccess, compact, disabled }: ReviewFormProps) {
   const [rating, setRating] = useState(0);
   const [sweetness, setSweetness] = useState(3);
   const [bitterness, setBitterness] = useState(3);
@@ -213,9 +214,9 @@ export function ReviewForm({ productId, productName, storeId, onSuccess, compact
       <Button
         className="w-full rounded-2xl py-6 text-base font-bold"
         onClick={handleSubmit}
-        disabled={createReviewMutation.isPending}
+        disabled={createReviewMutation.isPending || disabled}
       >
-        レビューを投稿する →
+        {disabled ? "店舗を登録中..." : "レビューを投稿する →"}
       </Button>
     </div>
   );

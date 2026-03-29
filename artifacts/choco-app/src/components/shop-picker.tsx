@@ -1,6 +1,12 @@
 import { useState, useRef, useEffect } from "react";
 import { MapPin, X, Loader2 } from "lucide-react";
-import { usePlacesAutocomplete, useGetPlaceDetails, useCreateStore } from "@workspace/api-client-react";
+import {
+  usePlacesAutocomplete,
+  useGetPlaceDetails,
+  useCreateStore,
+  getPlacesAutocompleteQueryKey,
+  getGetPlaceDetailsQueryKey,
+} from "@workspace/api-client-react";
 
 interface StoreData {
   placeId: string;
@@ -13,9 +19,10 @@ interface StoreData {
 interface ShopPickerProps {
   value: StoreData | null;
   onChange: (store: StoreData | null) => void;
+  onStoreReady?: () => void;
 }
 
-export function ShopPicker({ value, onChange }: ShopPickerProps) {
+export function ShopPicker({ value, onChange, onStoreReady }: ShopPickerProps) {
   const [input, setInput] = useState(value?.name || "");
   const [showDropdown, setShowDropdown] = useState(false);
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
@@ -25,12 +32,12 @@ export function ShopPicker({ value, onChange }: ShopPickerProps) {
   const shouldSearch = input.length >= 2 && showDropdown && !selectedPlaceId;
   const { data: predictions, isFetching: isSearching } = usePlacesAutocomplete(
     { input },
-    { query: { enabled: shouldSearch } as any }
+    { query: { queryKey: getPlacesAutocompleteQueryKey({ input }), enabled: shouldSearch } }
   );
 
   const { data: placeDetail } = useGetPlaceDetails(
     selectedPlaceId || "",
-    { query: { enabled: !!selectedPlaceId } as any }
+    { query: { queryKey: getGetPlaceDetailsQueryKey(selectedPlaceId || ""), enabled: !!selectedPlaceId } }
   );
 
   useEffect(() => {
@@ -42,15 +49,20 @@ export function ShopPicker({ value, onChange }: ShopPickerProps) {
         lat: placeDetail.lat ?? undefined,
         lng: placeDetail.lng ?? undefined,
       };
-      createStoreMutation.mutate({
-        data: {
-          placeId: store.placeId,
-          name: store.name,
-          address: store.address,
-          lat: store.lat,
-          lng: store.lng,
+      createStoreMutation.mutate(
+        {
+          data: {
+            placeId: store.placeId,
+            name: store.name,
+            address: store.address,
+            lat: store.lat,
+            lng: store.lng,
+          },
         },
-      });
+        {
+          onSuccess: () => onStoreReady?.(),
+        }
+      );
       onChange(store);
       setInput(placeDetail.name);
       setSelectedPlaceId(null);
@@ -113,6 +125,9 @@ export function ShopPicker({ value, onChange }: ShopPickerProps) {
           {value.address && (
             <span className="text-[10px] opacity-60">{value.address}</span>
           )}
+          {createStoreMutation.isPending && (
+            <Loader2 className="w-3 h-3 animate-spin text-muted-foreground" />
+          )}
         </div>
       )}
 
@@ -153,12 +168,17 @@ export function ShopPicker({ value, onChange }: ShopPickerProps) {
                     placeId: `manual_${Date.now()}`,
                     name: input,
                   };
-                  createStoreMutation.mutate({
-                    data: {
-                      placeId: manualStore.placeId,
-                      name: manualStore.name,
+                  createStoreMutation.mutate(
+                    {
+                      data: {
+                        placeId: manualStore.placeId,
+                        name: manualStore.name,
+                      },
                     },
-                  });
+                    {
+                      onSuccess: () => onStoreReady?.(),
+                    }
+                  );
                   onChange(manualStore);
                   setShowDropdown(false);
                 }}

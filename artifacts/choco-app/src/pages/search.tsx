@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Link } from "wouter";
 import { Search as SearchIcon, ArrowRightLeft, PlusCircle } from "lucide-react";
-import { useListProducts, useListBrands } from "@workspace/api-client-react";
+import { useListProducts, useListBrands, useListCategories, useListOrigins } from "@workspace/api-client-react";
 import { ProductCard } from "@/components/product-card";
 import { Button } from "@/components/ui/button";
 import { useCompare } from "@/hooks/use-compare-store";
@@ -26,6 +26,8 @@ const SWEETNESS_OPTIONS = [
 export default function SearchPage() {
   const [q, setQ] = useState("");
   const [brandId, setBrandId] = useState<string>("");
+  const [category, setCategory] = useState("");
+  const [origin, setOrigin] = useState("");
   const [cacaoRange, setCacaoRange] = useState(0);
   const [sweetnessFilter, setSweetnessFilter] = useState(0);
 
@@ -35,11 +37,15 @@ export default function SearchPage() {
   const { data: products, isLoading } = useListProducts({
     q: q || undefined,
     brandId: brandId ? Number(brandId) : undefined,
+    category: category || undefined,
+    origin: origin || undefined,
     minCacao: cacao.min,
     maxCacao: cacao.max,
   });
 
   const { data: brands } = useListBrands();
+  const { data: categories } = useListCategories();
+  const { data: origins } = useListOrigins();
 
   const filtered = useMemo(() => {
     if (!products) return [];
@@ -84,7 +90,7 @@ export default function SearchPage() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         <div>
           <label className="block text-xs font-medium text-muted-foreground mb-1.5">ブランド</label>
           <select
@@ -95,6 +101,32 @@ export default function SearchPage() {
             <option value="">すべて</option>
             {brands?.map((b) => (
               <option key={b.id} value={b.id}>{b.name}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-muted-foreground mb-1.5">カテゴリー</label>
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="w-full px-3 py-2.5 rounded-xl border border-border bg-card text-foreground outline-none focus:border-primary text-sm"
+          >
+            <option value="">すべて</option>
+            {categories?.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-muted-foreground mb-1.5">産地</label>
+          <select
+            value={origin}
+            onChange={(e) => setOrigin(e.target.value)}
+            className="w-full px-3 py-2.5 rounded-xl border border-border bg-card text-foreground outline-none focus:border-primary text-sm"
+          >
+            <option value="">すべて</option>
+            {origins?.map((o) => (
+              <option key={o} value={o}>{o}</option>
             ))}
           </select>
         </div>
