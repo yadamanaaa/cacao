@@ -1,26 +1,34 @@
 openapi: 3.1.0
 info:
   title: Api
-  version: 0.1.0
-  description: Chocolate app API
+  version: 0.2.0
+  description: Cacaolog API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
-  - name: chocolates
-    description: Chocolate catalog operations
-  - name: logs
-    description: User chocolate log operations
-  - name: recommend
-    description: Chocolate recommendation operations
-  - name: diagnosis
-    description: Chocolate diagnosis operations
+  - name: products
+    description: Product catalog operations
+  - name: brands
+    description: Brand operations
+  - name: stores
+    description: Store operations
   - name: reviews
-    description: Chocolate review operations
+    description: Review operations
+  - name: reports
+    description: Report operations
+  - name: recommend
+    description: Recommendation operations
+  - name: diagnosis
+    description: Diagnosis operations
+  - name: admin
+    description: Admin moderation operations
   - name: places
-    description: Google Places autocomplete proxy
+    description: Google Places proxy
+  - name: auth
+    description: Authentication operations
 paths:
   /healthz:
     get:
@@ -29,66 +37,106 @@ paths:
       summary: Health check
       responses:
         "200":
-          description: Healthy
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
-  /chocolates:
+
+  /products:
     get:
-      operationId: listChocolates
-      tags: [chocolates]
-      summary: List and search chocolates
+      operationId: listProducts
+      tags: [products]
+      summary: List products
       parameters:
         - name: q
           in: query
           schema:
             type: string
-          description: Search query (name or brand)
         - name: category
           in: query
           schema:
             type: string
-          description: Filter by category
         - name: origin
           in: query
           schema:
             type: string
-          description: Filter by origin country
+        - name: brandId
+          in: query
+          schema:
+            type: integer
         - name: minCacao
           in: query
           schema:
             type: number
-          description: Minimum cacao percentage
         - name: maxCacao
           in: query
           schema:
             type: number
-          description: Maximum cacao percentage
-        - name: brand
-          in: query
-          schema:
-            type: string
-          description: Filter by brand
         - name: sweetnessLevel
           in: query
           schema:
             type: integer
-          description: Filter by sweetness level (1-5)
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, approved, rejected]
       responses:
         "200":
-          description: List of chocolates
+          description: OK
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Chocolate"
-  /chocolates/{id}:
+                  $ref: "#/components/schemas/ProductWithBrand"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create a new product (user-submitted, pending approval)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/check-duplicates:
     get:
-      operationId: getChocolate
-      tags: [chocolates]
-      summary: Get chocolate detail
+      operationId: checkProductDuplicates
+      tags: [products]
+      summary: Check for duplicate products
+      parameters:
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: brandId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DuplicateCheckResult"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get product by ID
       parameters:
         - name: id
           in: path
@@ -97,94 +145,195 @@ paths:
             type: integer
       responses:
         "200":
-          description: Chocolate detail
+          description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Chocolate"
+                $ref: "#/components/schemas/ProductWithBrand"
         "404":
           description: Not found
-  /chocolates/compare:
+
+  /products/compare:
     post:
-      operationId: compareChocolates
-      tags: [chocolates]
-      summary: Compare multiple chocolates
+      operationId: compareProducts
+      tags: [products]
+      summary: Compare multiple products
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CompareRequest"
+              type: object
+              required: [ids]
+              properties:
+                ids:
+                  type: array
+                  items:
+                    type: integer
       responses:
         "200":
-          description: Compared chocolates
+          description: OK
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Chocolate"
-  /recommend:
-    post:
-      operationId: getRecommendations
-      tags: [recommend]
-      summary: Get chocolate recommendations based on mood and scene
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/RecommendRequest"
+                  $ref: "#/components/schemas/ProductWithBrand"
+
+  /products/{id}/reviews:
+    get:
+      operationId: listProductReviews
+      tags: [reviews]
+      summary: List reviews for a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
       responses:
         "200":
-          description: Recommended chocolates
+          description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RecommendResponse"
-  /chocolate-logs:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReviewWithUser"
+
+  /brands:
     get:
-      operationId: listChocolateLogs
-      tags: [logs]
-      summary: List user chocolate logs
+      operationId: listBrands
+      tags: [brands]
+      summary: List brands
       parameters:
-        - name: type
+        - name: q
           in: query
           schema:
             type: string
-            enum: [eaten, wishlist]
-          description: Filter by log type
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, approved, rejected]
       responses:
         "200":
-          description: List of chocolate logs
+          description: OK
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/ChocolateLog"
+                  $ref: "#/components/schemas/Brand"
     post:
-      operationId: createChocolateLog
-      tags: [logs]
-      summary: Add a chocolate to eaten or wishlist
+      operationId: createBrand
+      tags: [brands]
+      summary: Create a new brand (user-submitted, pending approval)
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateChocolateLogBody"
+              $ref: "#/components/schemas/CreateBrandBody"
       responses:
         "201":
-          description: Created log entry
+          description: Created
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ChocolateLog"
-  /chocolate-logs/{id}:
+                $ref: "#/components/schemas/Brand"
+
+  /brands/{id}:
+    get:
+      operationId: getBrand
+      tags: [brands]
+      summary: Get brand by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Brand"
+        "404":
+          description: Not found
+
+  /stores/{placeId}:
+    get:
+      operationId: getStore
+      tags: [stores]
+      summary: Get store by Google Place ID
+      parameters:
+        - name: placeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Store"
+        "404":
+          description: Not found
+
+  /stores:
+    post:
+      operationId: createStore
+      tags: [stores]
+      summary: Create or get store by Google Place ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStoreBody"
+      responses:
+        "200":
+          description: Already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Store"
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Store"
+
+  /reviews:
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Create a review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReviewBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  /reviews/{id}:
     delete:
-      operationId: deleteChocolateLog
-      tags: [logs]
-      summary: Remove a chocolate log entry
+      operationId: deleteReview
+      tags: [reviews]
+      summary: Delete own review
       parameters:
         - name: id
           in: path
@@ -194,34 +343,76 @@ paths:
       responses:
         "204":
           description: Deleted
-    patch:
-      operationId: updateChocolateLog
-      tags: [logs]
-      summary: Update a chocolate log entry
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
+
+  /my/reviews:
+    get:
+      operationId: listMyReviews
+      tags: [reviews]
+      summary: List current user's reviews
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MyReview"
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [products]
+      summary: List distinct product categories
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+
+  /origins:
+    get:
+      operationId: listOrigins
+      tags: [products]
+      summary: List distinct product origins
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+
+  /recommend:
+    post:
+      operationId: getRecommendations
+      tags: [recommend]
+      summary: Get chocolate recommendations
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateChocolateLogBody"
+              $ref: "#/components/schemas/RecommendRequest"
       responses:
         "200":
-          description: Updated log entry
+          description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ChocolateLog"
+                $ref: "#/components/schemas/RecommendResponse"
+
   /diagnosis:
     post:
       operationId: getDiagnosis
       tags: [diagnosis]
-      summary: Get chocolate personality or mood diagnosis
+      summary: Get chocolate personality diagnosis
       requestBody:
         required: true
         content:
@@ -230,35 +421,85 @@ paths:
               $ref: "#/components/schemas/DiagnosisRequest"
       responses:
         "200":
-          description: Diagnosis result
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/DiagnosisResponse"
-  /chocolates/{id}/reviews:
+
+  /review-reports:
+    post:
+      operationId: createReviewReport
+      tags: [reports]
+      summary: Report a review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReviewReportBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewReport"
+
+  /duplicate-reports:
+    post:
+      operationId: createDuplicateReport
+      tags: [reports]
+      summary: Report a duplicate entity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDuplicateReportBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DuplicateReport"
+
+  /admin/products/pending:
     get:
-      operationId: listChocolateReviews
-      tags: [reviews]
-      summary: List reviews for a chocolate
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
+      operationId: listPendingProducts
+      tags: [admin]
+      summary: List products pending approval
       responses:
         "200":
-          description: List of reviews
+          description: OK
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/ChocolateReview"
-    post:
-      operationId: createChocolateReview
-      tags: [reviews]
-      summary: Submit a sensory review for a chocolate
+                  $ref: "#/components/schemas/Product"
+
+  /admin/brands/pending:
+    get:
+      operationId: listPendingBrands
+      tags: [admin]
+      summary: List brands pending approval
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Brand"
+
+  /admin/products/{id}/status:
+    patch:
+      operationId: updateProductStatus
+      tags: [admin]
+      summary: Approve or reject a product
       parameters:
         - name: id
           in: path
@@ -270,40 +511,181 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateChocolateReviewBody"
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [pending, approved, rejected]
       responses:
-        "201":
-          description: Created review
+        "200":
+          description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ChocolateReview"
+                $ref: "#/components/schemas/Product"
+
+  /admin/brands/{id}/status:
+    patch:
+      operationId: updateBrandStatus
+      tags: [admin]
+      summary: Approve or reject a brand
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [pending, approved, rejected]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Brand"
+
+  /admin/reviews/{id}:
+    delete:
+      operationId: adminDeleteReview
+      tags: [admin]
+      summary: Admin delete a review
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /admin/review-reports:
+    get:
+      operationId: listReviewReports
+      tags: [admin]
+      summary: List review reports
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReviewReport"
+
+  /admin/review-reports/{id}/status:
+    patch:
+      operationId: updateReviewReportStatus
+      tags: [admin]
+      summary: Update review report status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [pending, resolved, dismissed]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewReport"
+
+  /admin/duplicate-reports:
+    get:
+      operationId: listDuplicateReports
+      tags: [admin]
+      summary: List duplicate reports
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DuplicateReport"
+
+  /admin/duplicate-reports/{id}/status:
+    patch:
+      operationId: updateDuplicateReportStatus
+      tags: [admin]
+      summary: Update duplicate report status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [pending, resolved, dismissed]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DuplicateReport"
+
   /places/autocomplete:
     get:
       operationId: placesAutocomplete
       tags: [places]
-      summary: Google Places autocomplete proxy
+      summary: Search places via Google Places API
       parameters:
         - name: input
           in: query
           required: true
           schema:
             type: string
-          description: Search input text
       responses:
         "200":
-          description: List of place predictions
+          description: OK
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: "#/components/schemas/PlacePrediction"
+
   /places/{placeId}:
     get:
-      operationId: getPlaceDetail
+      operationId: getPlaceDetails
       tags: [places]
-      summary: Get place details (name, coordinates)
+      summary: Get place details from Google Places API
       parameters:
         - name: placeId
           in: path
@@ -312,70 +694,173 @@ paths:
             type: string
       responses:
         "200":
-          description: Place detail
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/PlaceDetail"
-  /categories:
-    get:
-      operationId: listCategories
-      tags: [chocolates]
-      summary: List all chocolate categories
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: Created
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Log in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
       responses:
         "200":
-          description: List of categories
+          description: OK
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Log out
+      responses:
+        "200":
+          description: OK
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: OK
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  type: string
-  /brands:
-    get:
-      operationId: listBrands
-      tags: [chocolates]
-      summary: List all chocolate brands
-      responses:
-        "200":
-          description: List of brands
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  type: string
-  /origins:
-    get:
-      operationId: listOrigins
-      tags: [chocolates]
-      summary: List all chocolate origins
-      responses:
-        "200":
-          description: List of origins
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  type: string
+                $ref: "#/components/schemas/User"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
-    Chocolate:
+
+    Product:
       type: object
+      required: [id, brandId, name, category, status, source]
       properties:
         id:
           type: integer
+        brandId:
+          type: integer
         name:
           type: string
-        brand:
+        nameKana:
+          type: string
+          nullable: true
+        category:
+          type: string
+        origin:
+          type: string
+          nullable: true
+        cacaoPercentage:
+          type: number
+          nullable: true
+        flavorProfile:
+          type: array
+          items:
+            type: string
+        description:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+          nullable: true
+        price:
+          type: string
+          nullable: true
+        shape:
+          type: string
+          nullable: true
+        ingredients:
+          type: string
+          nullable: true
+        salesChannel:
+          type: string
+          nullable: true
+        method:
+          type: string
+          nullable: true
+        certifications:
+          type: array
+          items:
+            type: string
+        sweetnessLevel:
+          type: integer
+          nullable: true
+        bitternessLevel:
+          type: integer
+          nullable: true
+        moodTags:
+          type: array
+          items:
+            type: string
+        sceneTags:
+          type: array
+          items:
+            type: string
+        pairingTags:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        source:
+          type: string
+          enum: [official, user]
+        createdBy:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ProductWithBrand:
+      allOf:
+        - $ref: "#/components/schemas/Product"
+        - type: object
+          required: [brandName]
+          properties:
+            brandName:
+              type: string
+
+    CreateProductBody:
+      type: object
+      required: [brandId, name, category]
+      properties:
+        brandId:
+          type: integer
+        name:
           type: string
         category:
           type: string
@@ -389,12 +874,26 @@ components:
             type: string
         description:
           type: string
-        brandStory:
-          type: string
         imageUrl:
-          type: ["string", "null"]
+          type: string
         price:
-          type: ["string", "null"]
+          type: string
+        shape:
+          type: string
+        ingredients:
+          type: string
+        salesChannel:
+          type: string
+        method:
+          type: string
+        certifications:
+          type: array
+          items:
+            type: string
+        sweetnessLevel:
+          type: integer
+        bitternessLevel:
+          type: integer
         moodTags:
           type: array
           items:
@@ -407,71 +906,61 @@ components:
           type: array
           items:
             type: string
-        shape:
-          type: ["string", "null"]
-        ingredients:
-          type: ["string", "null"]
-        salesChannel:
-          type: ["string", "null"]
-        method:
-          type: ["string", "null"]
-        certifications:
-          type: array
-          items:
-            type: string
-        sweetnessLevel:
-          type: ["integer", "null"]
-        bitternessLevel:
-          type: ["integer", "null"]
-      required:
-        - id
-        - name
-        - brand
-        - category
-        - origin
-        - cacaoPercentage
-        - flavorProfile
-        - description
-        - brandStory
-        - moodTags
-        - sceneTags
-        - pairingTags
-        - certifications
-    CompareRequest:
+
+    Brand:
       type: object
+      required: [id, name, status, source]
       properties:
-        ids:
-          type: array
-          items:
-            type: integer
-      required:
-        - ids
-    RecommendRequest:
+        id:
+          type: integer
+        name:
+          type: string
+        nameKana:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        logoUrl:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        source:
+          type: string
+          enum: [official, user]
+        createdBy:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateBrandBody:
       type: object
+      required: [name]
       properties:
-        mood:
+        name:
           type: string
-        scene:
+        nameKana:
           type: string
-        pairing:
+        country:
           type: string
-        freeText:
+        description:
           type: string
-      required: []
-    RecommendResponse:
+        logoUrl:
+          type: string
+
+    Store:
       type: object
-      properties:
-        chocolates:
-          type: array
-          items:
-            $ref: "#/components/schemas/Chocolate"
-        reason:
-          type: string
-      required:
-        - chocolates
-        - reason
-    PlacePrediction:
-      type: object
+      required: [placeId, name]
       properties:
         placeId:
           type: string
@@ -479,12 +968,23 @@ components:
           type: string
         address:
           type: string
-      required:
-        - placeId
-        - name
-        - address
-    PlaceDetail:
+          nullable: true
+        lat:
+          type: number
+          nullable: true
+        lng:
+          type: number
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateStoreBody:
       type: object
+      required: [placeId, name]
       properties:
         placeId:
           type: string
@@ -496,117 +996,240 @@ components:
           type: number
         lng:
           type: number
-      required:
-        - placeId
-        - name
-        - address
-        - lat
-        - lng
-    ChocolateLog:
+
+    Review:
       type: object
+      required: [id, productId, userId, rating, sweetness, bitterness, textures, fillings, pairingDrinks]
       properties:
         id:
           type: integer
-        chocolateId:
+        productId:
           type: integer
-        type:
+        storeId:
           type: string
-          enum: [eaten, wishlist]
+          nullable: true
+        userId:
+          type: integer
         rating:
-          type: ["integer", "null"]
-        note:
-          type: ["string", "null"]
-        purchasePlace:
-          type: ["string", "null"]
-        shopName:
-          type: ["string", "null"]
-        shopPlaceId:
-          type: ["string", "null"]
-        shopLat:
-          type: ["number", "null"]
-        shopLng:
-          type: ["number", "null"]
+          type: integer
+        sweetness:
+          type: integer
+        bitterness:
+          type: integer
+        textures:
+          type: array
+          items:
+            type: string
+        acidType:
+          type: string
+          nullable: true
+        fillings:
+          type: array
+          items:
+            type: string
+        pairingDrinks:
+          type: array
+          items:
+            type: string
+        comment:
+          type: string
+          nullable: true
+        reviewedAt:
+          type: string
+          format: date-time
         createdAt:
           type: string
           format: date-time
-        chocolate:
-          $ref: "#/components/schemas/Chocolate"
-      required:
-        - id
-        - chocolateId
-        - type
-        - createdAt
-        - chocolate
-    CreateChocolateLogBody:
+
+    ReviewWithUser:
+      allOf:
+        - $ref: "#/components/schemas/Review"
+        - type: object
+          required: [nickname]
+          properties:
+            nickname:
+              type: string
+
+    MyReview:
+      allOf:
+        - $ref: "#/components/schemas/Review"
+        - type: object
+          required: [productName]
+          properties:
+            productName:
+              type: string
+
+    CreateReviewBody:
       type: object
+      required: [productId, rating, sweetness, bitterness, textures, fillings, pairingDrinks]
       properties:
-        chocolateId:
+        productId:
           type: integer
-        type:
+        storeId:
           type: string
-          enum: [eaten, wishlist]
         rating:
-          type: ["integer", "null"]
-        note:
-          type: ["string", "null"]
-        purchasePlace:
-          type: ["string", "null"]
-        shopName:
-          type: ["string", "null"]
-        shopPlaceId:
-          type: ["string", "null"]
-        shopLat:
-          type: ["number", "null"]
-        shopLng:
-          type: ["number", "null"]
-      required:
-        - chocolateId
-        - type
-    UpdateChocolateLogBody:
+          type: integer
+          minimum: 1
+          maximum: 5
+        sweetness:
+          type: integer
+          minimum: 1
+          maximum: 5
+        bitterness:
+          type: integer
+          minimum: 1
+          maximum: 5
+        textures:
+          type: array
+          items:
+            type: string
+        acidType:
+          type: string
+        fillings:
+          type: array
+          items:
+            type: string
+        pairingDrinks:
+          type: array
+          items:
+            type: string
+        comment:
+          type: string
+        reviewedAt:
+          type: string
+          format: date-time
+
+    ReviewReport:
+      type: object
+      required: [id, reviewId, userId, reason, status]
+      properties:
+        id:
+          type: integer
+        reviewId:
+          type: integer
+        userId:
+          type: integer
+        reason:
+          type: string
+        status:
+          type: string
+          enum: [pending, resolved, dismissed]
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateReviewReportBody:
+      type: object
+      required: [reviewId, reason]
+      properties:
+        reviewId:
+          type: integer
+        reason:
+          type: string
+
+    DuplicateReport:
+      type: object
+      required: [id, entityType, sourceId, duplicateId, userId, status]
+      properties:
+        id:
+          type: integer
+        entityType:
+          type: string
+          enum: [product, brand]
+        sourceId:
+          type: integer
+        duplicateId:
+          type: integer
+        userId:
+          type: integer
+        status:
+          type: string
+          enum: [pending, resolved, dismissed]
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateDuplicateReportBody:
+      type: object
+      required: [entityType, sourceId, duplicateId]
+      properties:
+        entityType:
+          type: string
+          enum: [product, brand]
+        sourceId:
+          type: integer
+        duplicateId:
+          type: integer
+
+    DuplicateCheckResult:
+      type: object
+      required: [duplicates, hasDuplicates]
+      properties:
+        duplicates:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              brandId:
+                type: integer
+              brandName:
+                type: string
+              name:
+                type: string
+              category:
+                type: string
+              status:
+                type: string
+        hasDuplicates:
+          type: boolean
+
+    RecommendRequest:
       type: object
       properties:
-        type:
+        mood:
           type: string
-          enum: [eaten, wishlist]
-        rating:
-          type: ["integer", "null"]
-        note:
-          type: ["string", "null"]
-        purchasePlace:
-          type: ["string", "null"]
-        shopName:
-          type: ["string", "null"]
-        shopPlaceId:
-          type: ["string", "null"]
-        shopLat:
-          type: ["number", "null"]
-        shopLng:
-          type: ["number", "null"]
+        pairing:
+          type: string
+        freeText:
+          type: string
+
+    RecommendResponse:
+      type: object
+      required: [chocolates, reason]
+      properties:
+        chocolates:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductWithBrand"
+        reason:
+          type: string
+
     DiagnosisRequest:
       type: object
+      required: [diagnosisType, answers]
       properties:
         diagnosisType:
           type: string
-          enum: [personality, mood_condition]
+          enum: [personality, mood]
         answers:
           type: array
           items:
             $ref: "#/components/schemas/DiagnosisAnswer"
-      required:
-        - diagnosisType
-        - answers
+
     DiagnosisAnswer:
       type: object
+      required: [questionId, answer]
       properties:
         questionId:
           type: string
         answer:
           type: string
-      required:
-        - questionId
-        - answer
+
     DiagnosisResponse:
       type: object
+      required: [title, description, chocolateType, traits, advice, recommendedChocolates]
       properties:
         title:
           type: string
@@ -614,105 +1237,88 @@ components:
           type: string
         chocolateType:
           type: string
-        recommendedChocolates:
-          type: array
-          items:
-            $ref: "#/components/schemas/Chocolate"
         traits:
           type: array
           items:
             type: string
         advice:
           type: string
-      required:
-        - title
-        - description
-        - chocolateType
-        - recommendedChocolates
-        - traits
-        - advice
-    ChocolateReview:
+        tags:
+          type: array
+          items:
+            type: string
+        recommendedChocolates:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductWithBrand"
+
+    PlacePrediction:
       type: object
+      required: [placeId, name, address]
+      properties:
+        placeId:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+
+    PlaceDetail:
+      type: object
+      required: [placeId, name, address, lat, lng]
+      properties:
+        placeId:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+
+    RegisterBody:
+      type: object
+      required: [email, password, nickname, ageGroup, gender]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        nickname:
+          type: string
+        ageGroup:
+          type: string
+        gender:
+          type: string
+
+    LoginBody:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        rememberMe:
+          type: boolean
+
+    User:
+      type: object
+      required: [id, email, nickname, ageGroup, gender, isAdmin]
       properties:
         id:
           type: integer
-        chocolateId:
-          type: integer
-        logId:
-          type: ["integer", "null"]
-        rating:
-          type: integer
-        sweetness:
-          type: integer
-        bitterness:
-          type: integer
-        textures:
-          type: array
-          items:
-            type: string
-        acidType:
-          type: ["string", "null"]
-        fillings:
-          type: array
-          items:
-            type: string
-        pairingDrinks:
-          type: array
-          items:
-            type: string
-        comment:
-          type: ["string", "null"]
-        reviewedAt:
+        email:
           type: string
-          format: date-time
-        createdAt:
+        nickname:
           type: string
-          format: date-time
-      required:
-        - id
-        - chocolateId
-        - rating
-        - sweetness
-        - bitterness
-        - textures
-        - fillings
-        - pairingDrinks
-        - reviewedAt
-        - createdAt
-    CreateChocolateReviewBody:
-      type: object
-      properties:
-        logId:
-          type: ["integer", "null"]
-        rating:
-          type: integer
-        sweetness:
-          type: integer
-        bitterness:
-          type: integer
-        textures:
-          type: array
-          items:
-            type: string
-        acidType:
-          type: ["string", "null"]
-        reviewedAt:
+        ageGroup:
           type: string
-          format: date-time
-        fillings:
-          type: array
-          items:
-            type: string
-        pairingDrinks:
-          type: array
-          items:
-            type: string
-        comment:
-          type: ["string", "null"]
-      required:
-        - rating
-        - sweetness
-        - bitterness
-        - textures
-        - fillings
-        - pairingDrinks
+        gender:
+          type: string
+        isAdmin:
+          type: boolean

@@ -1,10 +1,6 @@
 import { Router, type IRouter } from "express";
-import { db, chocolatesTable } from "@workspace/db";
-import { sql } from "drizzle-orm";
-import {
-  GetDiagnosisBody,
-  GetDiagnosisResponse,
-} from "@workspace/api-zod";
+import { db, productsTable, brandsTable } from "@workspace/db";
+import { eq, sql } from "drizzle-orm";
 
 interface DiagnosisResult {
   title: string;
@@ -85,21 +81,44 @@ const moodConditionResults: Record<string, DiagnosisResult> = {
   },
 };
 
+const productWithBrand = {
+  id: productsTable.id,
+  brandId: productsTable.brandId,
+  brandName: brandsTable.name,
+  name: productsTable.name,
+  category: productsTable.category,
+  origin: productsTable.origin,
+  cacaoPercentage: productsTable.cacaoPercentage,
+  flavorProfile: productsTable.flavorProfile,
+  description: productsTable.description,
+  imageUrl: productsTable.imageUrl,
+  price: productsTable.price,
+  moodTags: productsTable.moodTags,
+  sceneTags: productsTable.sceneTags,
+  pairingTags: productsTable.pairingTags,
+  shape: productsTable.shape,
+  ingredients: productsTable.ingredients,
+  salesChannel: productsTable.salesChannel,
+  method: productsTable.method,
+  certifications: productsTable.certifications,
+  sweetnessLevel: productsTable.sweetnessLevel,
+  bitternessLevel: productsTable.bitternessLevel,
+};
+
 const router: IRouter = Router();
 
 router.post("/diagnosis", async (req, res): Promise<void> => {
-  const parsed = GetDiagnosisBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
+  const { diagnosisType, answers } = req.body || {};
+
+  if (!diagnosisType || !Array.isArray(answers)) {
+    res.status(400).json({ error: "diagnosisType and answers are required" });
     return;
   }
-
-  const { diagnosisType, answers } = parsed.data;
 
   let result: DiagnosisResult;
 
   if (diagnosisType === "personality") {
-    const answerValues = answers.map((a) => a.answer);
+    const answerValues = answers.map((a: any) => a.answer);
     const counts: Record<string, number> = {};
     for (const val of answerValues) {
       counts[val] = (counts[val] || 0) + 1;
@@ -107,7 +126,7 @@ router.post("/diagnosis", async (req, res): Promise<void> => {
     const topType = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || "classic";
     result = personalityResults[topType] || personalityResults["classic"];
   } else {
-    const answerValues = answers.map((a) => a.answer);
+    const answerValues = answers.map((a: any) => a.answer);
     const counts: Record<string, number> = {};
     for (const val of answerValues) {
       counts[val] = (counts[val] || 0) + 1;
@@ -116,29 +135,29 @@ router.post("/diagnosis", async (req, res): Promise<void> => {
     result = moodConditionResults[topType] || moodConditionResults["happy"];
   }
 
-  const chocolates = await db
-    .select()
-    .from(chocolatesTable)
+  let chocolates = await db
+    .select(productWithBrand)
+    .from(productsTable)
+    .innerJoin(brandsTable, eq(productsTable.brandId, brandsTable.id))
     .where(
-      sql`${chocolatesTable.moodTags} && ARRAY[${sql.join(result.tags.map(t => sql`${t}`), sql`, `)}]::text[]`
+      sql`${productsTable.status} = 'approved' AND ${productsTable.moodTags} && ARRAY[${sql.join(result.tags.map(t => sql`${t}`), sql`, `)}]::text[]`
     )
     .limit(3);
 
-  let finalChocolates = chocolates;
-  if (finalChocolates.length === 0) {
-    finalChocolates = await db
-      .select()
-      .from(chocolatesTable)
+  if (chocolates.length === 0) {
+    chocolates = await db
+      .select(productWithBrand)
+      .from(productsTable)
+      .innerJoin(brandsTable, eq(productsTable.brandId, brandsTable.id))
+      .where(eq(productsTable.status, "approved"))
       .orderBy(sql`RANDOM()`)
       .limit(3);
   }
 
-  res.json(
-    GetDiagnosisResponse.parse({
-      ...result,
-      recommendedChocolates: finalChocolates,
-    })
-  );
+  res.json({
+    ...result,
+    recommendedChocolates: chocolates,
+  });
 });
 
 export default router;

@@ -1,23 +1,11 @@
 import { Router, type IRouter } from "express";
-import { db, chocolateReviewsTable, chocolateLogsTable } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import { db, reviewsTable, productsTable, usersTable } from "@workspace/db";
+import { eq, and, desc } from "drizzle-orm";
 import { requireAuth } from "../middleware/auth";
 
-interface CreateReviewInput {
-  logId?: number | null;
-  rating: number;
-  sweetness: number;
-  bitterness: number;
-  textures: string[];
-  acidType?: string | null;
-  fillings: string[];
-  pairingDrinks: string[];
-  comment?: string | null;
-  reviewedAt?: string;
-}
-
-function validateReviewInput(body: any): { success: true; data: CreateReviewInput } | { success: false; error: string } {
+function validateReviewInput(body: any): { success: true; data: any } | { success: false; error: string } {
   if (!body || typeof body !== "object") return { success: false, error: "Invalid body" };
+  if (typeof body.productId !== "number") return { success: false, error: "productId is required" };
   if (typeof body.rating !== "number" || body.rating < 1 || body.rating > 5) return { success: false, error: "rating must be 1-5" };
   if (typeof body.sweetness !== "number" || body.sweetness < 1 || body.sweetness > 5) return { success: false, error: "sweetness must be 1-5" };
   if (typeof body.bitterness !== "number" || body.bitterness < 1 || body.bitterness > 5) return { success: false, error: "bitterness must be 1-5" };
@@ -27,7 +15,8 @@ function validateReviewInput(body: any): { success: true; data: CreateReviewInpu
   return {
     success: true,
     data: {
-      logId: body.logId ?? null,
+      productId: body.productId,
+      storeId: body.storeId ?? null,
       rating: body.rating,
       sweetness: body.sweetness,
       bitterness: body.bitterness,
@@ -43,29 +32,69 @@ function validateReviewInput(body: any): { success: true; data: CreateReviewInpu
 
 const router: IRouter = Router();
 
-router.get("/chocolates/:id/reviews", async (req, res): Promise<void> => {
-  const chocolateId = parseInt(req.params.id, 10);
-  if (isNaN(chocolateId)) {
-    res.status(400).json({ error: "Invalid chocolate ID" });
+router.get("/products/:id/reviews", async (req, res): Promise<void> => {
+  const productId = parseInt(req.params.id, 10);
+  if (isNaN(productId)) {
+    res.status(400).json({ error: "Invalid product ID" });
     return;
   }
 
   const reviews = await db
-    .select()
-    .from(chocolateReviewsTable)
-    .where(eq(chocolateReviewsTable.chocolateId, chocolateId))
-    .orderBy(chocolateReviewsTable.createdAt);
+    .select({
+      id: reviewsTable.id,
+      productId: reviewsTable.productId,
+      storeId: reviewsTable.storeId,
+      userId: reviewsTable.userId,
+      nickname: usersTable.nickname,
+      rating: reviewsTable.rating,
+      sweetness: reviewsTable.sweetness,
+      bitterness: reviewsTable.bitterness,
+      textures: reviewsTable.textures,
+      acidType: reviewsTable.acidType,
+      fillings: reviewsTable.fillings,
+      pairingDrinks: reviewsTable.pairingDrinks,
+      comment: reviewsTable.comment,
+      reviewedAt: reviewsTable.reviewedAt,
+      createdAt: reviewsTable.createdAt,
+    })
+    .from(reviewsTable)
+    .innerJoin(usersTable, eq(reviewsTable.userId, usersTable.id))
+    .where(eq(reviewsTable.productId, productId))
+    .orderBy(desc(reviewsTable.createdAt));
 
   res.json(reviews);
 });
 
-router.post("/chocolates/:id/reviews", requireAuth, async (req, res): Promise<void> => {
+router.get("/my/reviews", requireAuth, async (req, res): Promise<void> => {
   const userId = (req as any).userId;
-  const chocolateId = parseInt(req.params.id, 10);
-  if (isNaN(chocolateId)) {
-    res.status(400).json({ error: "Invalid chocolate ID" });
-    return;
-  }
+
+  const reviews = await db
+    .select({
+      id: reviewsTable.id,
+      productId: reviewsTable.productId,
+      productName: productsTable.name,
+      storeId: reviewsTable.storeId,
+      rating: reviewsTable.rating,
+      sweetness: reviewsTable.sweetness,
+      bitterness: reviewsTable.bitterness,
+      textures: reviewsTable.textures,
+      acidType: reviewsTable.acidType,
+      fillings: reviewsTable.fillings,
+      pairingDrinks: reviewsTable.pairingDrinks,
+      comment: reviewsTable.comment,
+      reviewedAt: reviewsTable.reviewedAt,
+      createdAt: reviewsTable.createdAt,
+    })
+    .from(reviewsTable)
+    .innerJoin(productsTable, eq(reviewsTable.productId, productsTable.id))
+    .where(eq(reviewsTable.userId, userId))
+    .orderBy(desc(reviewsTable.createdAt));
+
+  res.json(reviews);
+});
+
+router.post("/reviews", requireAuth, async (req, res): Promise<void> => {
+  const userId = (req as any).userId;
 
   const parsed = validateReviewInput(req.body);
   if (!parsed.success) {
@@ -73,42 +102,56 @@ router.post("/chocolates/:id/reviews", requireAuth, async (req, res): Promise<vo
     return;
   }
 
-  if (parsed.data.logId) {
-    const [log] = await db
-      .select()
-      .from(chocolateLogsTable)
-      .where(
-        and(
-          eq(chocolateLogsTable.id, parsed.data.logId),
-          eq(chocolateLogsTable.chocolateId, chocolateId),
-          eq(chocolateLogsTable.userId, userId)
-        )
-      );
-    if (!log) {
-      res.status(400).json({ error: "指定されたログが見つかりません" });
-      return;
-    }
+  const [product] = await db
+    .select()
+    .from(productsTable)
+    .where(eq(productsTable.id, parsed.data.productId));
+
+  if (!product) {
+    res.status(404).json({ error: "Product not found" });
+    return;
   }
 
   const [review] = await db
-    .insert(chocolateReviewsTable)
+    .insert(reviewsTable)
     .values({
+      productId: parsed.data.productId,
+      storeId: parsed.data.storeId,
       userId,
-      chocolateId,
-      logId: parsed.data.logId ?? null,
       rating: parsed.data.rating,
       sweetness: parsed.data.sweetness,
       bitterness: parsed.data.bitterness,
       textures: parsed.data.textures,
-      acidType: parsed.data.acidType ?? null,
+      acidType: parsed.data.acidType,
       fillings: parsed.data.fillings,
       pairingDrinks: parsed.data.pairingDrinks,
-      comment: parsed.data.comment ?? null,
+      comment: parsed.data.comment,
       reviewedAt: parsed.data.reviewedAt ? new Date(parsed.data.reviewedAt) : new Date(),
     })
     .returning();
 
   res.status(201).json(review);
+});
+
+router.delete("/reviews/:id", requireAuth, async (req, res): Promise<void> => {
+  const userId = (req as any).userId;
+  const id = parseInt(req.params.id, 10);
+  if (isNaN(id)) {
+    res.status(400).json({ error: "Invalid review ID" });
+    return;
+  }
+
+  const [review] = await db
+    .delete(reviewsTable)
+    .where(and(eq(reviewsTable.id, id), eq(reviewsTable.userId, userId)))
+    .returning();
+
+  if (!review) {
+    res.status(404).json({ error: "Review not found" });
+    return;
+  }
+
+  res.sendStatus(204);
 });
 
 export default router;

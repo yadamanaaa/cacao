@@ -1,10 +1,6 @@
 import { Router, type IRouter } from "express";
-import { db, chocolatesTable } from "@workspace/db";
-import { sql } from "drizzle-orm";
-import {
-  GetRecommendationsBody,
-  GetRecommendationsResponse,
-} from "@workspace/api-zod";
+import { db, productsTable, brandsTable } from "@workspace/db";
+import { eq, sql } from "drizzle-orm";
 
 const moodMap: Record<string, { tags: string[]; reason: string }> = {
   "ゆっくりしたい": {
@@ -72,28 +68,67 @@ const pairingMap: Record<string, { tags: string[]; reason: string }> = {
   },
 };
 
+const productWithBrand = {
+  id: productsTable.id,
+  brandId: productsTable.brandId,
+  brandName: brandsTable.name,
+  name: productsTable.name,
+  category: productsTable.category,
+  origin: productsTable.origin,
+  cacaoPercentage: productsTable.cacaoPercentage,
+  flavorProfile: productsTable.flavorProfile,
+  description: productsTable.description,
+  imageUrl: productsTable.imageUrl,
+  price: productsTable.price,
+  moodTags: productsTable.moodTags,
+  sceneTags: productsTable.sceneTags,
+  pairingTags: productsTable.pairingTags,
+  shape: productsTable.shape,
+  ingredients: productsTable.ingredients,
+  salesChannel: productsTable.salesChannel,
+  method: productsTable.method,
+  certifications: productsTable.certifications,
+  sweetnessLevel: productsTable.sweetnessLevel,
+  bitternessLevel: productsTable.bitternessLevel,
+};
+
+async function queryProducts(whereClause: any, limit = 6) {
+  return db
+    .select(productWithBrand)
+    .from(productsTable)
+    .innerJoin(brandsTable, eq(productsTable.brandId, brandsTable.id))
+    .where(whereClause)
+    .limit(limit);
+}
+
+async function randomProducts(limit = 6) {
+  return db
+    .select(productWithBrand)
+    .from(productsTable)
+    .innerJoin(brandsTable, eq(productsTable.brandId, brandsTable.id))
+    .where(eq(productsTable.status, "approved"))
+    .orderBy(sql`RANDOM()`)
+    .limit(limit);
+}
+
 const router: IRouter = Router();
 
 router.post("/recommend", async (req, res): Promise<void> => {
-  const parsed = GetRecommendationsBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
-    return;
-  }
+  const { mood, pairing, freeText } = req.body || {};
 
   let moodTags: string[] = [];
   let pairingTags: string[] = [];
   let reasons: string[] = [];
 
-  if (parsed.data.mood && moodMap[parsed.data.mood]) {
-    moodTags = [...moodTags, ...moodMap[parsed.data.mood].tags];
-    reasons.push(moodMap[parsed.data.mood].reason);
+  if (mood && moodMap[mood]) {
+    moodTags = [...moodTags, ...moodMap[mood].tags];
+    reasons.push(moodMap[mood].reason);
   }
 
-  if (parsed.data.pairing && pairingMap[parsed.data.pairing]) {
-    pairingTags = [...pairingTags, ...pairingMap[parsed.data.pairing].tags];
+  if (pairing && pairingMap[pairing]) {
+    pairingTags = [...pairingTags, ...pairingMap[pairing].tags];
     if (reasons.length === 0) {
-      reasons.push(pairingMap[parsed.data.pairing].reason);
+      reasons.push(pairingMap[pairing].reason);
     }
   }
 
@@ -101,88 +136,55 @@ router.post("/recommend", async (req, res): Promise<void> => {
   const reason = reasons.length > 0 ? reasons[0] : "あなたにぴったりのチョコレートをお選びしました。";
 
   if (moodTags.length > 0 && pairingTags.length > 0) {
-    chocolates = await db
-      .select()
-      .from(chocolatesTable)
-      .where(
-        sql`(${chocolatesTable.moodTags} && ARRAY[${sql.join(moodTags.map(t => sql`${t}`), sql`, `)}]::text[] OR ${chocolatesTable.sceneTags} && ARRAY[${sql.join(moodTags.map(t => sql`${t}`), sql`, `)}]::text[]) AND ${chocolatesTable.pairingTags} && ARRAY[${sql.join(pairingTags.map(t => sql`${t}`), sql`, `)}]::text[]`
-      )
-      .limit(6);
+    chocolates = await queryProducts(
+      sql`${productsTable.status} = 'approved' AND (${productsTable.moodTags} && ARRAY[${sql.join(moodTags.map(t => sql`${t}`), sql`, `)}]::text[] OR ${productsTable.sceneTags} && ARRAY[${sql.join(moodTags.map(t => sql`${t}`), sql`, `)}]::text[]) AND ${productsTable.pairingTags} && ARRAY[${sql.join(pairingTags.map(t => sql`${t}`), sql`, `)}]::text[]`
+    );
 
     if (chocolates.length === 0) {
-      chocolates = await db
-        .select()
-        .from(chocolatesTable)
-        .where(
-          sql`${chocolatesTable.moodTags} && ARRAY[${sql.join(moodTags.map(t => sql`${t}`), sql`, `)}]::text[] OR ${chocolatesTable.sceneTags} && ARRAY[${sql.join(moodTags.map(t => sql`${t}`), sql`, `)}]::text[]`
-        )
-        .limit(6);
+      chocolates = await queryProducts(
+        sql`${productsTable.status} = 'approved' AND (${productsTable.moodTags} && ARRAY[${sql.join(moodTags.map(t => sql`${t}`), sql`, `)}]::text[] OR ${productsTable.sceneTags} && ARRAY[${sql.join(moodTags.map(t => sql`${t}`), sql`, `)}]::text[])`
+      );
     }
   } else if (moodTags.length > 0) {
-    chocolates = await db
-      .select()
-      .from(chocolatesTable)
-      .where(
-        sql`${chocolatesTable.moodTags} && ARRAY[${sql.join(moodTags.map(t => sql`${t}`), sql`, `)}]::text[] OR ${chocolatesTable.sceneTags} && ARRAY[${sql.join(moodTags.map(t => sql`${t}`), sql`, `)}]::text[]`
-      )
-      .limit(6);
+    chocolates = await queryProducts(
+      sql`${productsTable.status} = 'approved' AND (${productsTable.moodTags} && ARRAY[${sql.join(moodTags.map(t => sql`${t}`), sql`, `)}]::text[] OR ${productsTable.sceneTags} && ARRAY[${sql.join(moodTags.map(t => sql`${t}`), sql`, `)}]::text[])`
+    );
   } else if (pairingTags.length > 0) {
-    chocolates = await db
-      .select()
-      .from(chocolatesTable)
-      .where(
-        sql`${chocolatesTable.pairingTags} && ARRAY[${sql.join(pairingTags.map(t => sql`${t}`), sql`, `)}]::text[]`
-      )
-      .limit(6);
-  } else if (parsed.data.freeText) {
-    const search = `%${parsed.data.freeText}%`;
-    chocolates = await db
-      .select()
-      .from(chocolatesTable)
-      .where(
-        sql`${chocolatesTable.name} ILIKE ${search} OR ${chocolatesTable.brand} ILIKE ${search} OR ${chocolatesTable.description} ILIKE ${search} OR array_to_string(${chocolatesTable.moodTags}, ',') ILIKE ${search} OR array_to_string(${chocolatesTable.sceneTags}, ',') ILIKE ${search}`
-      )
-      .limit(6);
+    chocolates = await queryProducts(
+      sql`${productsTable.status} = 'approved' AND ${productsTable.pairingTags} && ARRAY[${sql.join(pairingTags.map(t => sql`${t}`), sql`, `)}]::text[]`
+    );
+  } else if (freeText) {
+    const search = `%${freeText}%`;
+    chocolates = await queryProducts(
+      sql`${productsTable.status} = 'approved' AND (${productsTable.name} ILIKE ${search} OR ${brandsTable.name} ILIKE ${search} OR ${productsTable.description} ILIKE ${search} OR array_to_string(${productsTable.moodTags}, ',') ILIKE ${search} OR array_to_string(${productsTable.sceneTags}, ',') ILIKE ${search})`
+    );
 
     const found = chocolates.length > 0;
     if (!found) {
-      chocolates = await db
-        .select()
-        .from(chocolatesTable)
-        .orderBy(sql`RANDOM()`)
-        .limit(6);
+      chocolates = await randomProducts();
     }
 
-    res.json(GetRecommendationsResponse.parse({
+    res.json({
       chocolates,
       reason: found
-        ? `「${parsed.data.freeText}」に関連するおすすめチョコレートです。`
-        : `「${parsed.data.freeText}」に関連するチョコレートは見つかりませんでしたが、おすすめをお選びしました。`,
-    }));
+        ? `「${freeText}」に関連するおすすめチョコレートです。`
+        : `「${freeText}」に関連するチョコレートは見つかりませんでしたが、おすすめをお選びしました。`,
+    });
     return;
   } else {
-    chocolates = await db
-      .select()
-      .from(chocolatesTable)
-      .orderBy(sql`RANDOM()`)
-      .limit(6);
-
-    res.json(GetRecommendationsResponse.parse({
+    chocolates = await randomProducts();
+    res.json({
       chocolates,
       reason: "今日のおすすめチョコレートをランダムにお選びしました。",
-    }));
+    });
     return;
   }
 
   if (!chocolates || chocolates.length === 0) {
-    chocolates = await db
-      .select()
-      .from(chocolatesTable)
-      .orderBy(sql`RANDOM()`)
-      .limit(6);
+    chocolates = await randomProducts();
   }
 
-  res.json(GetRecommendationsResponse.parse({ chocolates, reason }));
+  res.json({ chocolates, reason });
 });
 
 export default router;

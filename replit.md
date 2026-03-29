@@ -42,15 +42,20 @@ artifacts-monorepo/
 A Japanese-language chocolate recommendation and collection app with 4 main pages:
 
 1. **おすすめ (/)** - Mood/scene-based recommendations with drink pairing, sweetness preference, and budget selector
-2. **図鑑 (/search)** - Chocolate encyclopedia with search + 5 filters: ブランド, 産地, カカオ含有量, 甘さ, 価格帯
-3. **マイリスト (/collection)** - Track eaten & wishlist chocolates with purchase place, sweetness/price info
-4. **診断 (/diagnosis)** - Personality & mood/condition diagnosis with expanded questions (甘さ好み, 予算感度, 食感好み, ブランド志向)
+2. **図鑑 (/search)** - Chocolate encyclopedia with search + filters
+3. **マイリスト (/collection)** - Track eaten & wishlist chocolates
+4. **診断 (/diagnosis)** - Personality & mood/condition diagnosis
 
-### Database Tables
-- `users` - User accounts (email unique, passwordHash, nickname, ageGroup, gender, chocoFrequency, chocoScenes[], flavorPreferences[], avgPurchasePrice, favoriteBrands, createdAt, updatedAt)
-- `chocolates` - Chocolate catalog (name, brand, category, origin, cacao%, flavorProfile, description, brandStory, imageUrl, price, moodTags, sceneTags, pairingTags, shape, ingredients, salesChannel, method, certifications, **sweetnessLevel** (1-5), **bitternessLevel** (1-5))
-- `chocolate_logs` - User's eaten/wishlist records with ratings, notes, **purchasePlace**, **shopName**, **shopPlaceId**, **shopLat** (real), **shopLng** (real), **userId** FK→users (onDelete CASCADE)
-- `chocolate_reviews` - Sensory evaluation reviews (rating, sweetness, bitterness, textures, acidType, fillings, pairingDrinks, comment, **logId** FK→chocolate_logs with onDelete SET NULL, **reviewedAt** timestamp, **userId** FK→users onDelete CASCADE)
+### Data Architecture (v2 — Brand/Product/Store/Review split)
+
+**Entities:**
+- `users` - User accounts (email, passwordHash, nickname, ageGroup, gender, chocoFrequency, chocoScenes[], flavorPreferences[], avgPurchasePrice, favoriteBrands, **isAdmin** boolean, createdAt, updatedAt)
+- `brands` - Chocolate brands (name, nameKana, country, description, logoUrl, **status** pending/approved/rejected, **source** official/user, createdBy FK→users)
+- `products` - Chocolate products (brandId FK→brands, name, nameKana, category, origin, cacaoPercentage, flavorProfile[], description, imageUrl, price, shape, ingredients, salesChannel, method, certifications[], sweetnessLevel, bitternessLevel, moodTags[], sceneTags[], pairingTags[], **status** pending/approved/rejected, **source** official/user, createdBy FK→users)
+- `stores` - Google Places stores (placeId PK text, name, address, lat, lng)
+- `reviews` - User reviews (productId FK→products, storeId FK→stores nullable, userId FK→users, rating 1-5, sweetness 1-5, bitterness 1-5, textures[], acidType, fillings[], pairingDrinks[], comment, reviewedAt)
+- `review_reports` - Review moderation reports (reviewId, userId, reason, status pending/resolved/dismissed)
+- `duplicate_reports` - Duplicate entity reports (entityType product/brand, sourceId, duplicateId, userId, status pending/resolved/dismissed)
 - `session` - express-session store (connect-pg-simple)
 
 ### Authentication
@@ -60,36 +65,68 @@ A Japanese-language chocolate recommendation and collection app with 4 main page
 - 2-step registration: STEP1 (email/password/nickname/ageGroup/gender required), STEP2 (chocoFrequency/scenes/flavors/price/brands optional)
 - Login with "remember me" (extends session to 30 days)
 - Route guards: RequireAuth redirects to /login; GuestOnly redirects logged-in users to /
-- All data routes (logs, reviews) require auth and filter by userId
-- Custom fetch sends credentials: "include" by default for cookie-based auth
+- Admin check: isAdmin boolean on users table, requireAdmin middleware
 
 ### API Endpoints
-- `POST /api/auth/register` - 2-step registration (STEP1+STEP2 fields)
+
+**Auth:**
+- `POST /api/auth/register` - 2-step registration
 - `POST /api/auth/login` - Login with email/password/rememberMe
 - `POST /api/auth/logout` - Logout (destroy session)
-- `GET /api/auth/me` - Get current user profile
-- `PATCH /api/auth/profile` - Update profile fields + optional password change
-- `GET /api/chocolates` - List/search chocolates (params: q, category, origin, brand, minCacao, maxCacao, sweetnessLevel)
-- `GET /api/chocolates/:id` - Get chocolate detail
-- `POST /api/chocolates/compare` - Compare chocolates by IDs
-- `POST /api/recommend` - Get recommendations based on mood/scene/pairing/freeText
-- `GET /api/chocolate-logs` - List user logs (param: type=eaten|wishlist) [auth required, userId filtered]
-- `POST /api/chocolate-logs` - Create log entry [auth required]
-- `PATCH /api/chocolate-logs/:id` - Update log entry [auth required, userId ownership]
-- `DELETE /api/chocolate-logs/:id` - Delete log entry [auth required, userId ownership]
-- `GET /api/chocolates/:id/reviews` - List reviews for a chocolate
-- `POST /api/chocolates/:id/reviews` - Submit a sensory review [auth required, logId ownership check]
-- `POST /api/diagnosis` - Get personality/mood diagnosis
-- `GET /api/places/autocomplete` - Google Places proxy (returns [] if no API key)
-- `GET /api/places/:placeId` - Place detail (name, coords)
-- `GET /api/brands` - List distinct brands
-- `GET /api/categories` - List categories
-- `GET /api/origins` - List origins
+- `GET /api/auth/me` - Get current user profile (includes isAdmin)
+- `PATCH /api/auth/profile` - Update profile fields
+
+**Products:**
+- `GET /api/products` - List products (params: q, category, origin, brandId, minCacao, maxCacao, sweetnessLevel, status)
+- `GET /api/products/:id` - Get product detail (joins brand name)
+- `GET /api/products/check-duplicates` - Duplicate detection (params: name, brandId)
+- `POST /api/products/compare` - Compare products by IDs
+- `POST /api/products` - Create product (user-submitted, status=pending) [auth]
+
+**Brands:**
+- `GET /api/brands` - List brands (params: q, status)
+- `GET /api/brands/:id` - Get brand detail
+- `POST /api/brands` - Create brand (user-submitted, status=pending) [auth]
+
+**Stores:**
+- `GET /api/stores/:placeId` - Get store by Google Place ID
+- `POST /api/stores` - Create or get-if-exists store [auth]
+
+**Reviews:**
+- `GET /api/products/:id/reviews` - List reviews for a product (includes nickname)
+- `GET /api/my/reviews` - List current user's reviews (includes productName) [auth]
+- `POST /api/reviews` - Create review [auth]
+- `DELETE /api/reviews/:id` - Delete own review [auth]
+
+**Reports:**
+- `POST /api/review-reports` - Report a review [auth]
+- `POST /api/duplicate-reports` - Report a duplicate [auth]
+
+**Recommendations & Diagnosis:**
+- `POST /api/recommend` - Get recommendations based on mood/pairing/freeText
+- `POST /api/diagnosis` - Personality/mood diagnosis
+- `GET /api/categories` - List distinct product categories
+- `GET /api/origins` - List distinct product origins
+
+**Admin (requireAuth + requireAdmin):**
+- `GET /api/admin/products/pending` - List pending products
+- `GET /api/admin/brands/pending` - List pending brands
+- `PATCH /api/admin/products/:id/status` - Approve/reject product
+- `PATCH /api/admin/brands/:id/status` - Approve/reject brand
+- `DELETE /api/admin/reviews/:id` - Admin delete review
+- `GET /api/admin/review-reports` - List review reports
+- `PATCH /api/admin/review-reports/:id/status` - Update report status
+- `GET /api/admin/duplicate-reports` - List duplicate reports
+- `PATCH /api/admin/duplicate-reports/:id/status` - Update report status
+
+**Places:**
+- `GET /api/places/autocomplete` - Google Places proxy
+- `GET /api/places/:placeId` - Place detail
 
 ### Seed Data
-- 20 Japanese/international chocolates with full details including sweetnessLevel and bitternessLevel (1-5 scale)
+- 12 brands + 20 products with full details, all status=approved, source=official
 - Run seed: `pnpm --filter @workspace/scripts run seed-chocolates`
-- Seed script clears reviews, logs, and chocolates before reseeding
+- Seed script clears reports, reviews, products, brands before reseeding
 
 ### Design
 - Dark warm chocolate-brown theme: background hsl(20,15%,8%), primary hsl(32,60%,50%) warm gold, cards hsl(22,15%,12%)
@@ -100,6 +137,13 @@ A Japanese-language chocolate recommendation and collection app with 4 main page
 ### Consumer Survey Insights (driving feature priorities)
 - Top priorities: 価格(74%), ブランド(56%), 限定性(41%), 甘さ(48%), カカオ%(44%), 口溶け・食感(41%)
 - Top scenes: コーヒーと(52%), イベント(48%), 仕事中(44%), リラックス(41%)
+
+## CRITICAL Notes
+- api-server esbuild cannot bundle `zod` or `zod/v4` directly — use manual validation or import from `@workspace/api-zod` only
+- use-compare-store hook file must stay as `.tsx` (not `.ts`)
+- Session cookie name: `cacaolog.sid`; SESSION_SECRET env var required in production
+- Password validation: 6+ alphanumeric chars only (`/^[a-zA-Z0-9]{6,}$/`)
+- connect-pg-simple needs `pool as any` cast
 
 ## TypeScript & Composite Projects
 
@@ -120,15 +164,15 @@ Every package extends `tsconfig.base.json` which sets `composite: true`. The roo
 
 ### `artifacts/api-server` (`@workspace/api-server`)
 
-Express 5 API server with routes for chocolates, logs, recommendations, and diagnosis.
+Express 5 API server with routes for products, brands, stores, reviews, reports, admin, recommendations, and diagnosis.
 
 ### `artifacts/choco-app` (`@workspace/choco-app`)
 
-React + Vite frontend with wouter routing, React Query for data fetching, Tailwind CSS + shadcn/ui for styling. Uses framer-motion for animations. Includes ShopPicker component for Google Places autocomplete (gracefully handles missing API key) and ReviewForm with logId linking + reviewedAt date picker.
+React + Vite frontend with wouter routing, React Query for data fetching, Tailwind CSS + shadcn/ui for styling. Uses framer-motion for animations.
 
 ### `lib/db` (`@workspace/db`)
 
-Database layer using Drizzle ORM with PostgreSQL. Tables: chocolates, chocolate_logs, chocolate_reviews.
+Database layer using Drizzle ORM with PostgreSQL. Tables: users, brands, products, stores, reviews, review_reports, duplicate_reports.
 
 ### `lib/api-spec` (`@workspace/api-spec`)
 

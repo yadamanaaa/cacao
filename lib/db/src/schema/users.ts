@@ -1,7 +1,8 @@
-import { pgTable, text, serial, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, boolean, timestamp } from "drizzle-orm/pg-core";
 
 export const usersTable = pgTable("users", {
   id: serial("id").primaryKey(),
+  isAdmin: boolean("is_admin").notNull().default(false),
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   nickname: text("nickname").notNull(),
