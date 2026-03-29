@@ -3,6 +3,12 @@ import { db, usersTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { hashPassword, verifyPassword } from "../lib/password";
 
+declare module "express-session" {
+  interface SessionData {
+    userId: number;
+  }
+}
+
 const router: IRouter = Router();
 
 const AGE_GROUPS = ["10代", "20代", "30代", "40代以上", "50代以上"];
@@ -53,7 +59,7 @@ router.post("/auth/register", async (req: Request, res: Response): Promise<void>
     favoriteBrands: favoriteBrands || null,
   }).returning();
 
-  (req.session as any).userId = user.id;
+  req.session.userId = user.id;
 
   const { passwordHash: _, ...safeUser } = user;
   res.status(201).json(safeUser);
@@ -83,7 +89,7 @@ router.post("/auth/login", async (req: Request, res: Response): Promise<void> =>
     req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000;
   }
 
-  (req.session as any).userId = user.id;
+  req.session.userId = user.id;
 
   const { passwordHash: _, ...safeUser } = user;
   res.json(safeUser);
@@ -101,7 +107,7 @@ router.post("/auth/logout", (req: Request, res: Response): void => {
 });
 
 router.get("/auth/me", async (req: Request, res: Response): Promise<void> => {
-  const userId = (req.session as any)?.userId;
+  const userId = req.session?.userId;
   if (!userId) {
     res.status(401).json({ error: "ログインが必要です" });
     return;
@@ -118,7 +124,7 @@ router.get("/auth/me", async (req: Request, res: Response): Promise<void> => {
 });
 
 router.patch("/auth/profile", async (req: Request, res: Response): Promise<void> => {
-  const userId = (req.session as any)?.userId;
+  const userId = req.session?.userId;
   if (!userId) {
     res.status(401).json({ error: "ログインが必要です" });
     return;
@@ -130,7 +136,7 @@ router.patch("/auth/profile", async (req: Request, res: Response): Promise<void>
     avgPurchasePrice: true, favoriteBrands: true,
   };
 
-  const updates: Record<string, any> = {};
+  const updates: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(req.body)) {
     if (allowedFields[key]) {
       updates[key] = value;

@@ -30,7 +30,6 @@ export * from "./duplicateReportStatus";
 export * from "./healthStatus";
 export * from "./listAllReports200";
 export * from "./listBrandsParams";
-export * from "./listBrandsStatus";
 export * from "./listProductsParams";
 export * from "./loginBody";
 export * from "./mergeBrands200";

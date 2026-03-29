@@ -43,10 +43,20 @@ router.get("/stores/search", async (req, res): Promise<void> => {
       return;
     }
 
-    const data = await response.json() as Record<string, unknown>;
-    const suggestions = (data.suggestions as any[]) || [];
+    interface PlaceSuggestion {
+      placePrediction?: {
+        placeId: string;
+        structuredFormat?: { mainText?: { text?: string }; secondaryText?: { text?: string } };
+        text?: { text?: string };
+      };
+    }
+    interface PlacesResponse {
+      suggestions?: PlaceSuggestion[];
+    }
+    const data = await response.json() as PlacesResponse;
+    const suggestions = data.suggestions || [];
     const predictions = suggestions
-      .filter((s) => s.placePrediction)
+      .filter((s): s is PlaceSuggestion & { placePrediction: NonNullable<PlaceSuggestion["placePrediction"]> } => !!s.placePrediction)
       .map((s) => ({
         placeId: s.placePrediction.placeId,
         name: s.placePrediction.structuredFormat?.mainText?.text || s.placePrediction.text?.text || "",

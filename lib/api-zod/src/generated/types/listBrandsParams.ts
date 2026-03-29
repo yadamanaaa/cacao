@@ -5,9 +5,7 @@
  * Cacaolog API
  * OpenAPI spec version: 0.2.0
  */
-import type { ListBrandsStatus } from "./listBrandsStatus";
 
 export type ListBrandsParams = {
   q?: string;
-  status?: ListBrandsStatus;
 };

@@ -93,10 +93,15 @@ router.get("/my/reviews", requireAuth, async (req, res): Promise<void> => {
   res.json(reviews);
 });
 
-router.post("/reviews", requireAuth, async (req, res): Promise<void> => {
+router.post("/products/:id/reviews", requireAuth, async (req, res): Promise<void> => {
   const userId = req.userId!;
+  const productId = parseInt(req.params.id, 10);
+  if (isNaN(productId)) {
+    res.status(400).json({ error: "Invalid product ID" });
+    return;
+  }
 
-  const parsed = validateReviewInput(req.body);
+  const parsed = validateReviewInput({ ...req.body, productId });
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error });
     return;
@@ -105,7 +110,7 @@ router.post("/reviews", requireAuth, async (req, res): Promise<void> => {
   const [product] = await db
     .select()
     .from(productsTable)
-    .where(eq(productsTable.id, parsed.data.productId));
+    .where(eq(productsTable.id, productId));
 
   if (!product) {
     res.status(404).json({ error: "Product not found" });
@@ -115,7 +120,7 @@ router.post("/reviews", requireAuth, async (req, res): Promise<void> => {
   const [review] = await db
     .insert(reviewsTable)
     .values({
-      productId: parsed.data.productId,
+      productId,
       storeId: parsed.data.storeId,
       userId,
       rating: parsed.data.rating,

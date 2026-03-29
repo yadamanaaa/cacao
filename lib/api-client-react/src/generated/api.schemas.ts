@@ -160,7 +160,6 @@ export type MyReview = Review & {
 };
 
 export interface CreateReviewBody {
-  productId: number;
   storeId?: string;
   /**
    * @minimum 1
@@ -360,17 +359,7 @@ export type CompareProductsBody = {
 
 export type ListBrandsParams = {
   q?: string;
-  status?: ListBrandsStatus;
 };
-
-export type ListBrandsStatus =
-  (typeof ListBrandsStatus)[keyof typeof ListBrandsStatus];
-
-export const ListBrandsStatus = {
-  pending: "pending",
-  approved: "approved",
-  rejected: "rejected",
-} as const;
 
 export type SearchStoresParams = {
   input: string;

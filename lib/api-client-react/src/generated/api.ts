@@ -691,7 +691,94 @@ export function useListProductReviews<
 }
 
 /**
- * @summary List brands
+ * @summary Create a review for a product
+ */
+export const getCreateReviewUrl = (id: number) => {
+  return `/api/products/${id}/reviews`;
+};
+
+export const createReview = async (
+  id: number,
+  createReviewBody: CreateReviewBody,
+  options?: RequestInit,
+): Promise<Review> => {
+  return customFetch<Review>(getCreateReviewUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createReviewBody),
+  });
+};
+
+export const getCreateReviewMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createReview>>,
+    TError,
+    { id: number; data: BodyType<CreateReviewBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createReview>>,
+  TError,
+  { id: number; data: BodyType<CreateReviewBody> },
+  TContext
+> => {
+  const mutationKey = ["createReview"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createReview>>,
+    { id: number; data: BodyType<CreateReviewBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return createReview(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateReviewMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createReview>>
+>;
+export type CreateReviewMutationBody = BodyType<CreateReviewBody>;
+export type CreateReviewMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a review for a product
+ */
+export const useCreateReview = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createReview>>,
+    TError,
+    { id: number; data: BodyType<CreateReviewBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createReview>>,
+  TError,
+  { id: number; data: BodyType<CreateReviewBody> },
+  TContext
+> => {
+  return useMutation(getCreateReviewMutationOptions(options));
+};
+
+/**
+ * @summary List approved brands
  */
 export const getListBrandsUrl = (params?: ListBrandsParams) => {
   const normalizedParams = new URLSearchParams();
@@ -758,7 +845,7 @@ export type ListBrandsQueryResult = NonNullable<
 export type ListBrandsQueryError = ErrorType<unknown>;
 
 /**
- * @summary List brands
+ * @summary List approved brands
  */
 
 export function useListBrands<
@@ -1124,92 +1211,6 @@ export const useCreateStore = <
   TContext
 > => {
   return useMutation(getCreateStoreMutationOptions(options));
-};
-
-/**
- * @summary Create a review
- */
-export const getCreateReviewUrl = () => {
-  return `/api/reviews`;
-};
-
-export const createReview = async (
-  createReviewBody: CreateReviewBody,
-  options?: RequestInit,
-): Promise<Review> => {
-  return customFetch<Review>(getCreateReviewUrl(), {
-    ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...options?.headers },
-    body: JSON.stringify(createReviewBody),
-  });
-};
-
-export const getCreateReviewMutationOptions = <
-  TError = ErrorType<unknown>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createReview>>,
-    TError,
-    { data: BodyType<CreateReviewBody> },
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof createReview>>,
-  TError,
-  { data: BodyType<CreateReviewBody> },
-  TContext
-> => {
-  const mutationKey = ["createReview"];
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      "mutationKey" in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof createReview>>,
-    { data: BodyType<CreateReviewBody> }
-  > = (props) => {
-    const { data } = props ?? {};
-
-    return createReview(data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type CreateReviewMutationResult = NonNullable<
-  Awaited<ReturnType<typeof createReview>>
->;
-export type CreateReviewMutationBody = BodyType<CreateReviewBody>;
-export type CreateReviewMutationError = ErrorType<unknown>;
-
-/**
- * @summary Create a review
- */
-export const useCreateReview = <
-  TError = ErrorType<unknown>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createReview>>,
-    TError,
-    { data: BodyType<CreateReviewBody> },
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationResult<
-  Awaited<ReturnType<typeof createReview>>,
-  TError,
-  { data: BodyType<CreateReviewBody> },
-  TContext
-> => {
-  return useMutation(getCreateReviewMutationOptions(options));
 };
 
 /**

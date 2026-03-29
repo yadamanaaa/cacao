@@ -229,11 +229,36 @@ export const ListProductReviewsResponse = zod.array(
 );
 
 /**
- * @summary List brands
+ * @summary Create a review for a product
+ */
+export const CreateReviewParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const createReviewBodyRatingMax = 5;
+
+export const createReviewBodySweetnessMax = 5;
+
+export const createReviewBodyBitternessMax = 5;
+
+export const CreateReviewBody = zod.object({
+  storeId: zod.string().optional(),
+  rating: zod.number().min(1).max(createReviewBodyRatingMax),
+  sweetness: zod.number().min(1).max(createReviewBodySweetnessMax),
+  bitterness: zod.number().min(1).max(createReviewBodyBitternessMax),
+  textures: zod.array(zod.string()),
+  acidType: zod.string().optional(),
+  fillings: zod.array(zod.string()),
+  pairingDrinks: zod.array(zod.string()),
+  comment: zod.string().optional(),
+  reviewedAt: zod.date().optional(),
+});
+
+/**
+ * @summary List approved brands
  */
 export const ListBrandsQueryParams = zod.object({
   q: zod.coerce.string().optional(),
-  status: zod.enum(["pending", "approved", "rejected"]).optional(),
 });
 
 export const ListBrandsResponseItem = zod.object({
@@ -319,29 +344,6 @@ export const CreateStoreResponse = zod.object({
   lng: zod.number().nullish(),
   createdAt: zod.date().optional(),
   updatedAt: zod.date().optional(),
-});
-
-/**
- * @summary Create a review
- */
-export const createReviewBodyRatingMax = 5;
-
-export const createReviewBodySweetnessMax = 5;
-
-export const createReviewBodyBitternessMax = 5;
-
-export const CreateReviewBody = zod.object({
-  productId: zod.number(),
-  storeId: zod.string().optional(),
-  rating: zod.number().min(1).max(createReviewBodyRatingMax),
-  sweetness: zod.number().min(1).max(createReviewBodySweetnessMax),
-  bitterness: zod.number().min(1).max(createReviewBodyBitternessMax),
-  textures: zod.array(zod.string()),
-  acidType: zod.string().optional(),
-  fillings: zod.array(zod.string()),
-  pairingDrinks: zod.array(zod.string()),
-  comment: zod.string().optional(),
-  reviewedAt: zod.date().optional(),
 });
 
 /**

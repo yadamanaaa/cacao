@@ -117,8 +117,11 @@ router.post("/diagnosis", async (req, res): Promise<void> => {
 
   let result: DiagnosisResult;
 
+  interface AnswerEntry { questionId?: string; answer: string }
+  const typedAnswers = answers as AnswerEntry[];
+
   if (diagnosisType === "personality") {
-    const answerValues = answers.map((a: any) => a.answer);
+    const answerValues = typedAnswers.map((a) => a.answer);
     const counts: Record<string, number> = {};
     for (const val of answerValues) {
       counts[val] = (counts[val] || 0) + 1;
@@ -126,7 +129,7 @@ router.post("/diagnosis", async (req, res): Promise<void> => {
     const topType = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || "classic";
     result = personalityResults[topType] || personalityResults["classic"];
   } else {
-    const answerValues = answers.map((a: any) => a.answer);
+    const answerValues = typedAnswers.map((a) => a.answer);
     const counts: Record<string, number> = {};
     for (const val of answerValues) {
       counts[val] = (counts[val] || 0) + 1;

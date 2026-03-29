@@ -4,6 +4,25 @@ const router: IRouter = Router();
 
 const GOOGLE_PLACES_API_KEY = process.env.GOOGLE_PLACES_API_KEY || "";
 
+interface PlaceSuggestion {
+  placePrediction?: {
+    placeId: string;
+    structuredFormat?: { mainText?: { text?: string }; secondaryText?: { text?: string } };
+    text?: { text?: string };
+  };
+}
+
+interface PlacesAutocompleteResponse {
+  suggestions?: PlaceSuggestion[];
+}
+
+interface PlaceDetailResponse {
+  id?: string;
+  displayName?: { text?: string };
+  formattedAddress?: string;
+  location?: { latitude?: number; longitude?: number };
+}
+
 router.get("/places/autocomplete", async (req, res): Promise<void> => {
   const input = req.query.input as string;
   if (!input) {
@@ -40,10 +59,10 @@ router.get("/places/autocomplete", async (req, res): Promise<void> => {
       return;
     }
 
-    const data = await response.json() as any;
+    const data = await response.json() as PlacesAutocompleteResponse;
     const predictions = (data.suggestions || [])
-      .filter((s: any) => s.placePrediction)
-      .map((s: any) => ({
+      .filter((s): s is PlaceSuggestion & { placePrediction: NonNullable<PlaceSuggestion["placePrediction"]> } => !!s.placePrediction)
+      .map((s) => ({
         placeId: s.placePrediction.placeId,
         name: s.placePrediction.structuredFormat?.mainText?.text || s.placePrediction.text?.text || "",
         address: s.placePrediction.structuredFormat?.secondaryText?.text || "",
@@ -81,7 +100,7 @@ router.get("/places/:placeId", async (req, res): Promise<void> => {
       return;
     }
 
-    const data = await response.json() as any;
+    const data = await response.json() as PlaceDetailResponse;
     res.json({
       placeId: data.id || placeId,
       name: data.displayName?.text || "",

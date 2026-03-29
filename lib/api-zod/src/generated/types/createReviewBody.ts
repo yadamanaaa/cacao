@@ -7,7 +7,6 @@
  */
 
 export interface CreateReviewBody {
-  productId: number;
   storeId?: string;
   /**
    * @minimum 1
