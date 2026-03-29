@@ -45,7 +45,7 @@ A Japanese-language chocolate recommendation and collection app with 4 main page
 2. **図鑑 (/search)** - Product catalog with search, brand/cacao/sweetness filters, compare selection, product registration link
 3. **商品詳細 (/product/:id)** - Product detail with info, sensory average, reviews, review reporting, review form with optional shop picker
 4. **商品登録 (/product/register)** - Search-first product registration with duplicate check, brand selection/creation
-5. **マイリスト (/collection)** - User's review history with delete capability
+5. **マイリスト (/collection)** - Two-tab collection: 食べた (reviewed chocolates with delete) + 食べたい (wishlist of liked products from catalog)
 6. **診断 (/diagnosis)** - Personality & mood diagnosis
 7. **比較 (/compare)** - Side-by-side product comparison table
 8. **管理 (/admin)** - Admin dashboard with tabs: product/brand approval, review report handling, duplicate report resolution (RequireAdmin guard)
@@ -60,6 +60,7 @@ A Japanese-language chocolate recommendation and collection app with 4 main page
 - `reviews` - User reviews (productId FK→products, storeId FK→stores nullable, userId FK→users, rating 1-5, sweetness 1-5, bitterness 1-5, textures[], acidType, fillings[], pairingDrinks[], comment, reviewedAt)
 - `review_reports` - Review moderation reports (reviewId, userId, reason, status pending/resolved/dismissed)
 - `duplicate_reports` - Duplicate entity reports (entityType product/brand, sourceId, duplicateId, userId, status pending/resolved/dismissed)
+- `wishlist` - User wishlist / want-to-eat list (userId FK→users, productId FK→products, unique constraint on userId+productId)
 - `session` - express-session store (connect-pg-simple)
 
 ### Authentication
@@ -123,6 +124,12 @@ A Japanese-language chocolate recommendation and collection app with 4 main page
 - `GET /api/admin/duplicate-reports` - List duplicate reports
 - `PATCH /api/admin/duplicate-reports/:id/status` - Update report status
 
+**Wishlist:**
+- `GET /api/wishlist` - List user's wishlist items (with product+brand info) [auth]
+- `POST /api/wishlist` - Add product to wishlist [auth]
+- `DELETE /api/wishlist/:productId` - Remove product from wishlist [auth]
+- `GET /api/wishlist/check/:productId` - Check if product is wishlisted [auth]
+
 **Places:**
 - `GET /api/places/autocomplete` - Google Places proxy
 - `GET /api/places/:placeId` - Place detail
@@ -176,7 +183,7 @@ React + Vite frontend with wouter routing, React Query for data fetching, Tailwi
 
 ### `lib/db` (`@workspace/db`)
 
-Database layer using Drizzle ORM with PostgreSQL. Tables: users, brands, products, stores, reviews, review_reports, duplicate_reports.
+Database layer using Drizzle ORM with PostgreSQL. Tables: users, brands, products, stores, reviews, review_reports, duplicate_reports, wishlist.
 
 ### `lib/api-spec` (`@workspace/api-spec`)
 

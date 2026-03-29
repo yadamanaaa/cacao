@@ -1,18 +1,58 @@
 import { Link } from "wouter";
-import { Plus, Check, MapPin, Percent, AlertTriangle } from "lucide-react";
-import { type ProductWithBrand } from "@workspace/api-client-react";
+import { Plus, Check, MapPin, Percent, AlertTriangle, Heart } from "lucide-react";
+import {
+  type ProductWithBrand,
+  useCheckWishlist,
+  useAddToWishlist,
+  useRemoveFromWishlist,
+  getCheckWishlistQueryKey,
+  getListWishlistQueryKey,
+} from "@workspace/api-client-react";
 import { useCompare } from "@/hooks/use-compare-store";
+import { useAuth } from "@/hooks/use-auth";
+import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 
 interface ProductCardProps {
   product: ProductWithBrand;
   showCompare?: boolean;
+  showWishlist?: boolean;
 }
 
-export function ProductCard({ product, showCompare = true }: ProductCardProps) {
+export function ProductCard({ product, showCompare = true, showWishlist = true }: ProductCardProps) {
   const { toggleCompare, isComparing } = useCompare();
   const comparing = isComparing(product.id);
   const isPending = product.status === "pending";
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  const { data: wishlistCheck } = useCheckWishlist(product.id, {
+    query: {
+      queryKey: getCheckWishlistQueryKey(product.id),
+      enabled: showWishlist && !!user,
+    },
+  });
+  const addMutation = useAddToWishlist();
+  const removeMutation = useRemoveFromWishlist();
+
+  const wishlisted = wishlistCheck?.wishlisted ?? false;
+
+  const handleToggleWishlist = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user) return;
+
+    const invalidate = () => {
+      queryClient.invalidateQueries({ queryKey: getCheckWishlistQueryKey(product.id) });
+      queryClient.invalidateQueries({ queryKey: getListWishlistQueryKey() });
+    };
+
+    if (wishlisted) {
+      removeMutation.mutate({ productId: product.id }, { onSuccess: invalidate, onError: invalidate });
+    } else {
+      addMutation.mutate({ data: { productId: product.id } }, { onSuccess: invalidate, onError: invalidate });
+    }
+  };
 
   return (
     <div className="group relative bg-card rounded-2xl overflow-hidden border border-border/50 shadow-sm hover:shadow-xl hover:border-primary/20 transition-all duration-300 flex flex-col h-full">
@@ -23,23 +63,38 @@ export function ProductCard({ product, showCompare = true }: ProductCardProps) {
         </div>
       )}
 
-      {showCompare && (
-        <button
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            toggleCompare(product.id);
-          }}
-          className={cn(
-            "absolute top-3 right-3 z-10 p-2 rounded-full backdrop-blur-md transition-all duration-300 shadow-sm",
-            comparing
-              ? "bg-primary text-primary-foreground"
-              : "bg-background/80 text-muted-foreground hover:bg-background hover:text-primary"
-          )}
-        >
-          {comparing ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-        </button>
-      )}
+      <div className="absolute top-3 right-3 z-10 flex gap-2">
+        {showWishlist && user && (
+          <button
+            onClick={handleToggleWishlist}
+            className={cn(
+              "p-2 rounded-full backdrop-blur-md transition-all duration-300 shadow-sm",
+              wishlisted
+                ? "bg-red-500/90 text-white"
+                : "bg-background/80 text-muted-foreground hover:bg-background hover:text-red-400"
+            )}
+          >
+            <Heart className={cn("w-4 h-4", wishlisted && "fill-current")} />
+          </button>
+        )}
+        {showCompare && (
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              toggleCompare(product.id);
+            }}
+            className={cn(
+              "p-2 rounded-full backdrop-blur-md transition-all duration-300 shadow-sm",
+              comparing
+                ? "bg-primary text-primary-foreground"
+                : "bg-background/80 text-muted-foreground hover:bg-background hover:text-primary"
+            )}
+          >
+            {comparing ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+          </button>
+        )}
+      </div>
 
       <Link href={`/product/${product.id}`} className="flex flex-col h-full">
         <div className="aspect-[4/3] w-full bg-muted/30 relative overflow-hidden">

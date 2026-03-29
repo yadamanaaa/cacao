@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.2.0
  */
 
+export * from "./addWishlistBody";
 export * from "./brand";
 export * from "./brandSource";
 export * from "./brandStatus";
@@ -63,3 +64,5 @@ export * from "./updateProductStatusBodyStatus";
 export * from "./updateReviewReportStatusBody";
 export * from "./updateReviewReportStatusBodyStatus";
 export * from "./user";
+export * from "./wishlistCheck";
+export * from "./wishlistItem";

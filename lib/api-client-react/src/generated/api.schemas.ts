@@ -329,6 +329,28 @@ export interface LoginBody {
   rememberMe?: boolean;
 }
 
+export interface WishlistItem {
+  id: number;
+  productId: number;
+  createdAt: string;
+  name: string;
+  brandName: string;
+  category: string;
+  origin?: string | null;
+  cacaoPercentage?: number | null;
+  imageUrl?: string | null;
+  flavorProfile?: string[];
+  status: string;
+}
+
+export interface AddWishlistBody {
+  productId: number;
+}
+
+export interface WishlistCheck {
+  wishlisted: boolean;
+}
+
 export interface User {
   id: number;
   email: string;

@@ -17,6 +17,7 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AddWishlistBody,
   Brand,
   CheckProductDuplicatesParams,
   CompareProductsBody,
@@ -58,6 +59,8 @@ import type {
   UpdateProductStatusBody,
   UpdateReviewReportStatusBody,
   User,
+  WishlistCheck,
+  WishlistItem,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -3431,6 +3434,339 @@ export function useGetMe<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetMeQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List user wishlist items
+ */
+export const getListWishlistUrl = () => {
+  return `/api/wishlist`;
+};
+
+export const listWishlist = async (
+  options?: RequestInit,
+): Promise<WishlistItem[]> => {
+  return customFetch<WishlistItem[]>(getListWishlistUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListWishlistQueryKey = () => {
+  return [`/api/wishlist`] as const;
+};
+
+export const getListWishlistQueryOptions = <
+  TData = Awaited<ReturnType<typeof listWishlist>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listWishlist>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListWishlistQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listWishlist>>> = ({
+    signal,
+  }) => listWishlist({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listWishlist>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListWishlistQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listWishlist>>
+>;
+export type ListWishlistQueryError = ErrorType<void>;
+
+/**
+ * @summary List user wishlist items
+ */
+
+export function useListWishlist<
+  TData = Awaited<ReturnType<typeof listWishlist>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listWishlist>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListWishlistQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Add product to wishlist
+ */
+export const getAddToWishlistUrl = () => {
+  return `/api/wishlist`;
+};
+
+export const addToWishlist = async (
+  addWishlistBody: AddWishlistBody,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getAddToWishlistUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(addWishlistBody),
+  });
+};
+
+export const getAddToWishlistMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addToWishlist>>,
+    TError,
+    { data: BodyType<AddWishlistBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof addToWishlist>>,
+  TError,
+  { data: BodyType<AddWishlistBody> },
+  TContext
+> => {
+  const mutationKey = ["addToWishlist"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addToWishlist>>,
+    { data: BodyType<AddWishlistBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return addToWishlist(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddToWishlistMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addToWishlist>>
+>;
+export type AddToWishlistMutationBody = BodyType<AddWishlistBody>;
+export type AddToWishlistMutationError = ErrorType<void>;
+
+/**
+ * @summary Add product to wishlist
+ */
+export const useAddToWishlist = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addToWishlist>>,
+    TError,
+    { data: BodyType<AddWishlistBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof addToWishlist>>,
+  TError,
+  { data: BodyType<AddWishlistBody> },
+  TContext
+> => {
+  return useMutation(getAddToWishlistMutationOptions(options));
+};
+
+/**
+ * @summary Remove product from wishlist
+ */
+export const getRemoveFromWishlistUrl = (productId: number) => {
+  return `/api/wishlist/${productId}`;
+};
+
+export const removeFromWishlist = async (
+  productId: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getRemoveFromWishlistUrl(productId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getRemoveFromWishlistMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeFromWishlist>>,
+    TError,
+    { productId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeFromWishlist>>,
+  TError,
+  { productId: number },
+  TContext
+> => {
+  const mutationKey = ["removeFromWishlist"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeFromWishlist>>,
+    { productId: number }
+  > = (props) => {
+    const { productId } = props ?? {};
+
+    return removeFromWishlist(productId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveFromWishlistMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeFromWishlist>>
+>;
+
+export type RemoveFromWishlistMutationError = ErrorType<void>;
+
+/**
+ * @summary Remove product from wishlist
+ */
+export const useRemoveFromWishlist = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeFromWishlist>>,
+    TError,
+    { productId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof removeFromWishlist>>,
+  TError,
+  { productId: number },
+  TContext
+> => {
+  return useMutation(getRemoveFromWishlistMutationOptions(options));
+};
+
+/**
+ * @summary Check if product is in wishlist
+ */
+export const getCheckWishlistUrl = (productId: number) => {
+  return `/api/wishlist/check/${productId}`;
+};
+
+export const checkWishlist = async (
+  productId: number,
+  options?: RequestInit,
+): Promise<WishlistCheck> => {
+  return customFetch<WishlistCheck>(getCheckWishlistUrl(productId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getCheckWishlistQueryKey = (productId: number) => {
+  return [`/api/wishlist/check/${productId}`] as const;
+};
+
+export const getCheckWishlistQueryOptions = <
+  TData = Awaited<ReturnType<typeof checkWishlist>>,
+  TError = ErrorType<void>,
+>(
+  productId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof checkWishlist>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getCheckWishlistQueryKey(productId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof checkWishlist>>> = ({
+    signal,
+  }) => checkWishlist(productId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!productId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof checkWishlist>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type CheckWishlistQueryResult = NonNullable<
+  Awaited<ReturnType<typeof checkWishlist>>
+>;
+export type CheckWishlistQueryError = ErrorType<void>;
+
+/**
+ * @summary Check if product is in wishlist
+ */
+
+export function useCheckWishlist<
+  TData = Awaited<ReturnType<typeof checkWishlist>>,
+  TError = ErrorType<void>,
+>(
+  productId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof checkWishlist>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getCheckWishlistQueryOptions(productId, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

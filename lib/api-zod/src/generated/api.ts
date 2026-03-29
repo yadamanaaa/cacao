@@ -854,3 +854,46 @@ export const GetMeResponse = zod.object({
   gender: zod.string(),
   isAdmin: zod.boolean(),
 });
+
+/**
+ * @summary List user wishlist items
+ */
+export const ListWishlistResponseItem = zod.object({
+  id: zod.number(),
+  productId: zod.number(),
+  createdAt: zod.string(),
+  name: zod.string(),
+  brandName: zod.string(),
+  category: zod.string(),
+  origin: zod.string().nullish(),
+  cacaoPercentage: zod.number().nullish(),
+  imageUrl: zod.string().nullish(),
+  flavorProfile: zod.array(zod.string()).optional(),
+  status: zod.string(),
+});
+export const ListWishlistResponse = zod.array(ListWishlistResponseItem);
+
+/**
+ * @summary Add product to wishlist
+ */
+export const AddToWishlistBody = zod.object({
+  productId: zod.number(),
+});
+
+/**
+ * @summary Remove product from wishlist
+ */
+export const RemoveFromWishlistParams = zod.object({
+  productId: zod.coerce.number(),
+});
+
+/**
+ * @summary Check if product is in wishlist
+ */
+export const CheckWishlistParams = zod.object({
+  productId: zod.coerce.number(),
+});
+
+export const CheckWishlistResponse = zod.object({
+  wishlisted: zod.boolean(),
+});
