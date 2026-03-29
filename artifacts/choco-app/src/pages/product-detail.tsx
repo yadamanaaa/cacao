@@ -3,6 +3,8 @@ import { useRoute } from "wouter";
 import { ArrowLeft, Star, MapPin, ChevronDown, ChevronUp, Flag, AlertTriangle } from "lucide-react";
 import {
   useGetProduct,
+  useGetBrand,
+  getGetBrandQueryKey,
   useListProductReviews,
   useCreateReviewReport,
   getListProductReviewsQueryKey,
@@ -18,6 +20,10 @@ export default function ProductDetailPage() {
   const id = parseInt(params?.id || "0", 10);
 
   const { data: product, isLoading, isError } = useGetProduct(id);
+  const brandId = product?.brandId ?? 0;
+  const { data: brand } = useGetBrand(brandId, {
+    query: { queryKey: getGetBrandQueryKey(brandId), enabled: !!product?.brandId },
+  });
   const { data: reviews } = useListProductReviews(id);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -148,6 +154,29 @@ export default function ProductDetailPage() {
         </div>
       )}
 
+      {brand && (
+        <section className="mb-10">
+          <SectionHeader label="BRAND" sub="ブランド情報" />
+          <div className="mt-6 bg-card border border-border rounded-2xl p-5 space-y-3">
+            <h3 className="font-serif text-lg font-bold text-foreground">{brand.name}</h3>
+            {brand.nameKana && (
+              <p className="text-xs text-muted-foreground">{brand.nameKana}</p>
+            )}
+            <div className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
+              {brand.country && (
+                <div>
+                  <span className="text-muted-foreground">国・地域: </span>
+                  <span className="text-foreground">{brand.country}</span>
+                </div>
+              )}
+            </div>
+            {brand.description && (
+              <p className="text-foreground/80 text-sm leading-relaxed">{brand.description}</p>
+            )}
+          </div>
+        </section>
+      )}
+
       <section className="mb-10">
         <SectionHeader label="SENSORY AVERAGE" sub="ユーザー感覚評価の平均" />
         {avg ? (
@@ -197,10 +226,15 @@ export default function ProductDetailPage() {
                   </button>
                 </div>
                 {review.storeId && (
-                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
-                    <MapPin className="w-3 h-3 text-primary/60" />
-                    <span>購入店舗あり</span>
-                  </div>
+                  <a
+                    href={`https://www.google.com/maps/place/?q=place_id:${review.storeId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs text-primary/80 hover:text-primary mb-2 transition-colors"
+                  >
+                    <MapPin className="w-3 h-3" />
+                    <span className="underline underline-offset-2">購入店舗を見る</span>
+                  </a>
                 )}
                 {review.comment && (
                   <p className="text-sm text-foreground/80 mb-2">{review.comment}</p>
