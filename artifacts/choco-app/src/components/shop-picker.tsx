@@ -61,6 +61,10 @@ export function ShopPicker({ value, onChange, onStoreReady }: ShopPickerProps) {
         },
         {
           onSuccess: () => onStoreReady?.(),
+          onError: () => {
+            onChange(null);
+            setInput("");
+          },
         }
       );
       onChange(store);
@@ -130,6 +134,9 @@ export function ShopPicker({ value, onChange, onStoreReady }: ShopPickerProps) {
           )}
         </div>
       )}
+      {createStoreMutation.isError && (
+        <p className="mt-1.5 text-xs text-destructive">店舗の登録に失敗しました。もう一度お試しください。</p>
+      )}
 
       {showDropdown && input.length >= 2 && !selectedPlaceId && (
         <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-border rounded-xl shadow-lg overflow-hidden max-h-60 overflow-y-auto">
@@ -177,6 +184,9 @@ export function ShopPicker({ value, onChange, onStoreReady }: ShopPickerProps) {
                     },
                     {
                       onSuccess: () => onStoreReady?.(),
+                      onError: () => {
+                        onChange(null);
+                      },
                     }
                   );
                   onChange(manualStore);

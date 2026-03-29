@@ -226,15 +226,22 @@ export default function ProductDetailPage() {
                   </button>
                 </div>
                 {review.storeId && (
-                  <a
-                    href={`https://www.google.com/maps/place/?q=place_id:${review.storeId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs text-primary/80 hover:text-primary mb-2 transition-colors"
-                  >
-                    <MapPin className="w-3 h-3" />
-                    <span className="underline underline-offset-2">購入店舗を見る</span>
-                  </a>
+                  review.storeId.startsWith("manual_") ? (
+                    <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
+                      <MapPin className="w-3 h-3 text-primary/60" />
+                      <span>購入店舗あり</span>
+                    </div>
+                  ) : (
+                    <a
+                      href={`https://www.google.com/maps/place/?q=place_id:${review.storeId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs text-primary/80 hover:text-primary mb-2 transition-colors"
+                    >
+                      <MapPin className="w-3 h-3" />
+                      <span className="underline underline-offset-2">購入店舗を見る</span>
+                    </a>
+                  )
                 )}
                 {review.comment && (
                   <p className="text-sm text-foreground/80 mb-2">{review.comment}</p>
