@@ -165,7 +165,10 @@ export function ReviewForm({ productId, productName, storeId, onSuccess, compact
       )}
 
       <div>
-        <p className="text-sm font-bold text-foreground mb-2">総合評価</p>
+        <p className="text-sm font-bold text-foreground mb-2">
+          総合評価
+          <span className="text-xs font-normal text-red-400 ml-1">※必須</span>
+        </p>
         <div className="flex gap-1">
           {[1, 2, 3, 4, 5].map((s) => (
             <button key={s} onClick={() => setRating(s)}>
@@ -177,6 +180,9 @@ export function ReviewForm({ productId, productName, storeId, onSuccess, compact
             </button>
           ))}
         </div>
+        {rating === 0 && (
+          <p className="text-xs text-muted-foreground mt-1">★をタップして評価してください</p>
+        )}
       </div>
 
       <div className="border-t border-border pt-6 space-y-5">
@@ -214,9 +220,9 @@ export function ReviewForm({ productId, productName, storeId, onSuccess, compact
       <Button
         className="w-full rounded-2xl py-6 text-base font-bold"
         onClick={handleSubmit}
-        disabled={createReviewMutation.isPending || disabled}
+        disabled={createReviewMutation.isPending || disabled || rating === 0}
       >
-        {disabled ? "店舗を登録中..." : "レビューを投稿する →"}
+        {disabled ? "店舗を登録中..." : rating === 0 ? "★評価を選んでください" : "レビューを投稿する →"}
       </Button>
     </div>
   );
