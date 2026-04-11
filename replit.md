@@ -50,6 +50,7 @@ A Japanese-language chocolate recommendation and collection app with 4 main page
 7. **比較 (/compare)** - Side-by-side product comparison table
 8. **管理 (/admin)** - Admin dashboard with tabs: product/brand approval, review report handling, duplicate report resolution (RequireAdmin guard)
 9. **マスター管理 (/master)** - Owner master page for full CRUD management: list all products/brands (with search/status filter), add new products/brands directly (auto-approved), edit/delete any product/brand, status toggling (RequireAdmin guard)
+10. **顧客分析 (/analytics)** - Admin-only analytics dashboard: overview stats, user-by-user profiles with taste/brand/scene data, age×gender segments, category/brand popularity, consumption scene analysis, flavor×segment cross-tabs, pairing drink analysis, mood tag analysis. CSV export for both user profiles and segment summaries (Excel-compatible with BOM UTF-8).
 
 ### Data Architecture (v2 — Brand/Product/Store/Review split)
 
@@ -132,6 +133,12 @@ A Japanese-language chocolate recommendation and collection app with 4 main page
 - `PATCH /api/admin/review-reports/:id/status` - Update report status
 - `GET /api/admin/duplicate-reports` - List duplicate reports
 - `PATCH /api/admin/duplicate-reports/:id/status` - Update report status
+
+**Analytics (requireAuth + requireAdmin):**
+- `GET /api/admin/analytics/user-profiles` - All non-admin users with taste/brand/scene/wishlist data
+- `GET /api/admin/analytics/segment-summary` - Age×gender segments, category/brand popularity, scenes, flavors, moods, pairings
+- `GET /api/admin/analytics/export/user-profiles` - CSV download of user profiles (BOM UTF-8)
+- `GET /api/admin/analytics/export/segment-summary` - CSV download of segment summaries (BOM UTF-8)
 
 **Wishlist:**
 - `GET /api/wishlist` - List user's wishlist items (with product+brand info) [auth]

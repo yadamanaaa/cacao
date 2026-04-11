@@ -21,6 +21,7 @@ import RegisterPage from "@/pages/register";
 import MyPage from "@/pages/mypage";
 import ForgotPasswordPage from "@/pages/forgot-password";
 import ResetPasswordPage from "@/pages/reset-password";
+import AnalyticsPage from "@/pages/analytics";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -71,6 +72,7 @@ function Router() {
         <Route path="/diagnosis">{() => <RequireAuth><DiagnosisPage /></RequireAuth>}</Route>
         <Route path="/admin">{() => <RequireAdmin><AdminPage /></RequireAdmin>}</Route>
         <Route path="/master">{() => <RequireAdmin><MasterPage /></RequireAdmin>}</Route>
+        <Route path="/analytics">{() => <RequireAdmin><AnalyticsPage /></RequireAdmin>}</Route>
         <Route path="/mypage">{() => <RequireAuth><MyPage /></RequireAuth>}</Route>
         <Route component={NotFound} />
       </Switch>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, CheckCircle, XCircle, Trash2, GitMerge, Database } from "lucide-react";
+import { ArrowLeft, CheckCircle, XCircle, Trash2, GitMerge, Database, BarChart3 } from "lucide-react";
 import {
   useListPendingProducts,
   useListPendingBrands,
@@ -128,6 +128,10 @@ export default function AdminPage() {
           <h1 className="font-serif text-2xl font-bold text-foreground">管理者ダッシュボード</h1>
           <p className="text-sm text-muted-foreground">コンテンツの承認・管理</p>
         </div>
+        <Button variant="outline" size="sm" onClick={() => navigate("/analytics")} className="gap-1.5">
+          <BarChart3 className="w-4 h-4" />
+          顧客分析
+        </Button>
         <Button variant="outline" size="sm" onClick={() => navigate("/master")} className="gap-1.5">
           <Database className="w-4 h-4" />
           マスター管理
