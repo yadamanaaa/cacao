@@ -75,15 +75,20 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <label className="flex items-center gap-3 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={rememberMe}
-              onChange={(e) => setRememberMe(e.target.checked)}
-              className="w-5 h-5 rounded border-border accent-primary"
-            />
-            <span className="text-sm text-muted-foreground">ログイン状態を保持する</span>
-          </label>
+          <div className="flex items-center justify-between">
+            <label className="flex items-center gap-3 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="w-5 h-5 rounded border-border accent-primary"
+              />
+              <span className="text-sm text-muted-foreground">ログイン状態を保持する</span>
+            </label>
+            <Link href="/forgot-password" className="text-sm text-primary hover:underline">
+              パスワードを忘れた
+            </Link>
+          </div>
 
           <Button type="submit" className="w-full rounded-2xl py-6 text-base font-bold" disabled={isSubmitting}>
             <LogIn className="w-5 h-5 mr-2" />

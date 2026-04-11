@@ -6,3 +6,4 @@ export * from "./reviews";
 export * from "./review-reports";
 export * from "./duplicate-reports";
 export * from "./wishlist";
+export * from "./password-reset-tokens";

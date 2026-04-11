@@ -1,7 +1,9 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import { db, usersTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { db, usersTable, passwordResetTokensTable } from "@workspace/db";
+import { eq, and, isNull, gt } from "drizzle-orm";
+import { randomBytes } from "node:crypto";
 import { hashPassword, verifyPassword } from "../lib/password";
+import { sendPasswordResetEmail } from "../lib/mailer";
 
 declare module "express-session" {
   interface SessionData {
@@ -165,6 +167,84 @@ router.patch("/auth/profile", async (req: Request, res: Response): Promise<void>
 
   const { passwordHash: _, ...safeUser } = user;
   res.json(safeUser);
+});
+
+router.post("/auth/forgot-password", async (req: Request, res: Response): Promise<void> => {
+  const { email } = req.body;
+  if (!email) {
+    res.status(400).json({ error: "メールアドレスを入力してください" });
+    return;
+  }
+
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email));
+  if (!user) {
+    res.json({ message: "登録されたメールアドレスの場合、リセットリンクを送信しました" });
+    return;
+  }
+
+  const token = randomBytes(32).toString("hex");
+  const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+
+  await db.insert(passwordResetTokensTable).values({
+    userId: user.id,
+    token,
+    expiresAt,
+  });
+
+  const baseUrl = process.env.APP_URL || `https://${process.env.REPLIT_DEV_DOMAIN || "localhost"}`;
+  const resetUrl = `${baseUrl}/reset-password?token=${token}`;
+
+  try {
+    await sendPasswordResetEmail(email, resetUrl);
+  } catch (err) {
+    console.error("Failed to send password reset email:", err);
+    res.status(500).json({ error: "メール送信に失敗しました。しばらくしてから再度お試しください" });
+    return;
+  }
+
+  res.json({ message: "登録されたメールアドレスの場合、リセットリンクを送信しました" });
+});
+
+router.post("/auth/reset-password", async (req: Request, res: Response): Promise<void> => {
+  const { token, password } = req.body;
+
+  if (!token || !password) {
+    res.status(400).json({ error: "トークンと新しいパスワードが必要です" });
+    return;
+  }
+
+  if (!/^[a-zA-Z0-9]{6,}$/.test(password)) {
+    res.status(400).json({ error: "パスワードは6文字以上の英数字で設定してください" });
+    return;
+  }
+
+  const [resetToken] = await db
+    .select()
+    .from(passwordResetTokensTable)
+    .where(
+      and(
+        eq(passwordResetTokensTable.token, token),
+        isNull(passwordResetTokensTable.usedAt),
+        gt(passwordResetTokensTable.expiresAt, new Date())
+      )
+    );
+
+  if (!resetToken) {
+    res.status(400).json({ error: "リセットリンクが無効または期限切れです。もう一度やり直してください" });
+    return;
+  }
+
+  const newHash = await hashPassword(password);
+
+  await db.update(usersTable)
+    .set({ passwordHash: newHash, updatedAt: new Date() })
+    .where(eq(usersTable.id, resetToken.userId));
+
+  await db.update(passwordResetTokensTable)
+    .set({ usedAt: new Date() })
+    .where(eq(passwordResetTokensTable.id, resetToken.id));
+
+  res.json({ message: "パスワードを再設定しました。新しいパスワードでログインしてください" });
 });
 
 export default router;
