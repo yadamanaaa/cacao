@@ -27,6 +27,31 @@ export function Layout({ children }: LayoutProps) {
           <Link href="/" className="font-serif text-xl font-bold text-primary flex items-center gap-2">
             <span className="text-2xl">🍫</span> Cacaolog
           </Link>
+
+          {user && (
+            <nav className="hidden md:flex items-center gap-1">
+              {navItems.map((item) => {
+                const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      "flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-full transition-colors",
+                      isActive
+                        ? "bg-primary/10 text-primary font-medium"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    <Icon className="w-4 h-4" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
+
           <div className="flex items-center gap-3">
             {user?.isAdmin && (
               <Link
