@@ -1,11 +1,27 @@
-import { db, brandsTable, productsTable } from "@workspace/db";
-import { sql } from "drizzle-orm";
+import { db, brandsTable, productsTable, usersTable } from "@workspace/db";
+import { sql, eq, and } from "drizzle-orm";
 import { logger } from "../lib/logger";
 import brandsData from "./brands.json";
 import productsData from "./products.json";
 
+const ADMIN_EMAILS = ["yadamanaaa@gmail.com"];
+
+async function ensureAdmins(): Promise<void> {
+  for (const email of ADMIN_EMAILS) {
+    const [user] = await db.select({ id: usersTable.id, isAdmin: usersTable.isAdmin })
+      .from(usersTable)
+      .where(eq(usersTable.email, email));
+    if (user && !user.isAdmin) {
+      await db.update(usersTable).set({ isAdmin: true }).where(eq(usersTable.id, user.id));
+      logger.info({ email }, "Promoted user to admin");
+    }
+  }
+}
+
 export async function runSeedIfEmpty(): Promise<void> {
   try {
+    await ensureAdmins();
+
     const [{ count: brandCount }] = await db.select({ count: sql<number>`count(*)` }).from(brandsTable);
 
     if (Number(brandCount) > 0) {
