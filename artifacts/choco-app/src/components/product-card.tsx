@@ -10,6 +10,7 @@ import {
 } from "@workspace/api-client-react";
 import { useCompare } from "@/hooks/use-compare-store";
 import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +26,7 @@ export function ProductCard({ product, showCompare = true, showWishlist = true }
   const isPending = product.status === "pending";
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const { toast } = useToast();
 
   const { data: wishlistCheck } = useCheckWishlist(product.id, {
     query: {
@@ -36,11 +38,20 @@ export function ProductCard({ product, showCompare = true, showWishlist = true }
   const removeMutation = useRemoveFromWishlist();
 
   const wishlisted = wishlistCheck?.wishlisted ?? false;
+  const pendingMutation = addMutation.isPending || removeMutation.isPending;
 
   const handleToggleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!user) return;
+    if (!user) {
+      toast({
+        title: "ログインが必要です",
+        description: "食べたいリストに追加するにはログインしてください。",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (pendingMutation) return;
 
     const invalidate = () => {
       queryClient.invalidateQueries({ queryKey: getCheckWishlistQueryKey(product.id) });
@@ -48,9 +59,52 @@ export function ProductCard({ product, showCompare = true, showWishlist = true }
     };
 
     if (wishlisted) {
-      removeMutation.mutate({ productId: product.id }, { onSuccess: invalidate, onError: invalidate });
+      removeMutation.mutate(
+        { productId: product.id },
+        {
+          onSuccess: () => {
+            invalidate();
+            toast({ title: "食べたいリストから削除しました" });
+          },
+          onError: (err: any) => {
+            invalidate();
+            toast({
+              title: "削除に失敗しました",
+              description: err?.message ?? "もう一度お試しください。",
+              variant: "destructive",
+            });
+          },
+        }
+      );
     } else {
-      addMutation.mutate({ data: { productId: product.id } }, { onSuccess: invalidate, onError: invalidate });
+      addMutation.mutate(
+        { data: { productId: product.id } },
+        {
+          onSuccess: () => {
+            invalidate();
+            toast({ title: "食べたいリストに追加しました" });
+          },
+          onError: (err: any) => {
+            invalidate();
+            const status = err?.status ?? err?.response?.status;
+            if (status === 409) {
+              toast({ title: "すでに追加済みです" });
+            } else if (status === 401) {
+              toast({
+                title: "ログインが必要です",
+                description: "セッションが切れた可能性があります。再ログインしてください。",
+                variant: "destructive",
+              });
+            } else {
+              toast({
+                title: "追加に失敗しました",
+                description: err?.message ?? "もう一度お試しください。",
+                variant: "destructive",
+              });
+            }
+          },
+        }
+      );
     }
   };
 

@@ -20,7 +20,10 @@ router.get("/products", async (req, res): Promise<void> => {
     conditions.push(
       or(
         ilike(productsTable.name, search),
-        ilike(productsTable.description, search)
+        ilike(productsTable.nameKana, search),
+        ilike(productsTable.description, search),
+        ilike(brandsTable.name, search),
+        ilike(brandsTable.nameKana, search)
       )
     );
   }
