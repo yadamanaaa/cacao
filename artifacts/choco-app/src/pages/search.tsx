@@ -23,6 +23,17 @@ const SWEETNESS_OPTIONS = [
   { label: "しっかり甘い（4-5）", value: 4 },
 ];
 
+const PAIRING_OPTIONS = [
+  "コーヒー",
+  "紅茶",
+  "お茶",
+  "ウイスキー",
+  "赤ワイン",
+  "シャンパン",
+  "ミルク",
+  "牛乳",
+];
+
 export default function SearchPage() {
   const [q, setQ] = useState("");
   const [brandId, setBrandId] = useState<string>("");
@@ -30,6 +41,7 @@ export default function SearchPage() {
   const [origin, setOrigin] = useState("");
   const [cacaoRange, setCacaoRange] = useState(0);
   const [sweetnessFilter, setSweetnessFilter] = useState(0);
+  const [pairingDrink, setPairingDrink] = useState("");
 
   const { compareIds, clearCompare } = useCompare();
 
@@ -41,6 +53,7 @@ export default function SearchPage() {
     origin: origin || undefined,
     minCacao: cacao.min,
     maxCacao: cacao.max,
+    pairingDrink: pairingDrink || undefined,
   });
 
   const { data: brands } = useListBrands();
@@ -90,7 +103,7 @@ export default function SearchPage() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         <div>
           <label className="block text-xs font-medium text-muted-foreground mb-1.5">ブランド</label>
           <select
@@ -151,6 +164,19 @@ export default function SearchPage() {
           >
             {SWEETNESS_OPTIONS.map((s, i) => (
               <option key={i} value={i}>{s.label}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-muted-foreground mb-1.5">合わせる飲み物</label>
+          <select
+            value={pairingDrink}
+            onChange={(e) => setPairingDrink(e.target.value)}
+            className="w-full px-3 py-2.5 rounded-xl border border-border bg-card text-foreground outline-none focus:border-primary text-sm"
+          >
+            <option value="">すべて</option>
+            {PAIRING_OPTIONS.map((p) => (
+              <option key={p} value={p}>{p}</option>
             ))}
           </select>
         </div>

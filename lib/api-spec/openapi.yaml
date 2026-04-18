@@ -85,6 +85,11 @@ paths:
           schema:
             type: string
             enum: [pending, approved, rejected]
+        - name: pairingDrink
+          in: query
+          description: "Filter by paired drink/food tag (e.g. コーヒー)"
+          schema:
+            type: string
       responses:
         "200":
           description: OK
@@ -155,6 +160,25 @@ paths:
                 $ref: "#/components/schemas/ProductWithBrand"
         "404":
           description: Not found
+
+  /products/{id}/ai-summary:
+    get:
+      operationId: getProductAiSummary
+      tags: [products]
+      summary: Get AI-generated summary of user reviews for a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductAiSummary"
 
   /products/compare:
     post:
@@ -1198,6 +1222,19 @@ components:
           properties:
             brandName:
               type: string
+
+    ProductAiSummary:
+      type: object
+      required: [productId, summary, reviewCount]
+      properties:
+        productId:
+          type: integer
+        summary:
+          type: string
+          nullable: true
+          description: AI-generated one-line summary of reviews; null if not enough reviews yet
+        reviewCount:
+          type: integer
 
     CreateProductBody:
       type: object

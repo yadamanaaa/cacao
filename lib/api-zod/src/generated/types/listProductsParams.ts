@@ -19,4 +19,8 @@ export type ListProductsParams = {
    * Filter by status (default: approved + pending)
    */
   status?: ListProductsStatus;
+  /**
+   * Filter by paired drink/food tag (e.g. コーヒー)
+   */
+  pairingDrink?: string;
 };

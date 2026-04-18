@@ -29,6 +29,10 @@ export const ListProductsQueryParams = zod.object({
     .enum(["pending", "approved", "rejected"])
     .optional()
     .describe("Filter by status (default: approved + pending)"),
+  pairingDrink: zod.coerce
+    .string()
+    .optional()
+    .describe("Filter by paired drink\/food tag (e.g. コーヒー)"),
 });
 
 export const ListProductsResponseItem = zod
@@ -155,6 +159,24 @@ export const GetProductResponse = zod
       brandName: zod.string(),
     }),
   );
+
+/**
+ * @summary Get AI-generated summary of user reviews for a product
+ */
+export const GetProductAiSummaryParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetProductAiSummaryResponse = zod.object({
+  productId: zod.number(),
+  summary: zod
+    .string()
+    .nullable()
+    .describe(
+      "AI-generated one-line summary of reviews; null if not enough reviews yet",
+    ),
+  reviewCount: zod.number(),
+});
 
 /**
  * @summary Compare multiple products
@@ -533,6 +555,218 @@ export const SearchStoresResponseItem = zod.object({
   address: zod.string(),
 });
 export const SearchStoresResponse = zod.array(SearchStoresResponseItem);
+
+/**
+ * @summary List all products (admin, all statuses)
+ */
+export const AdminListAllProductsQueryParams = zod.object({
+  q: zod.coerce.string().optional(),
+  status: zod.enum(["pending", "approved", "rejected"]).optional(),
+});
+
+export const AdminListAllProductsResponseItem = zod
+  .object({
+    id: zod.number(),
+    brandId: zod.number(),
+    name: zod.string(),
+    nameKana: zod.string().nullish(),
+    category: zod.string(),
+    origin: zod.string().nullish(),
+    cacaoPercentage: zod.number().nullish(),
+    flavorProfile: zod.array(zod.string()).optional(),
+    description: zod.string().nullish(),
+    imageUrl: zod.string().nullish(),
+    price: zod.string().nullish(),
+    shape: zod.string().nullish(),
+    ingredients: zod.string().nullish(),
+    salesChannel: zod.string().nullish(),
+    method: zod.string().nullish(),
+    certifications: zod.array(zod.string()).optional(),
+    sweetnessLevel: zod.number().nullish(),
+    bitternessLevel: zod.number().nullish(),
+    moodTags: zod.array(zod.string()).optional(),
+    sceneTags: zod.array(zod.string()).optional(),
+    pairingTags: zod.array(zod.string()).optional(),
+    status: zod.enum(["pending", "approved", "rejected"]),
+    source: zod.enum(["official", "user"]),
+    createdBy: zod.number().nullish(),
+    createdAt: zod.date().optional(),
+    updatedAt: zod.date().optional(),
+  })
+  .and(
+    zod.object({
+      brandName: zod.string(),
+    }),
+  );
+export const AdminListAllProductsResponse = zod.array(
+  AdminListAllProductsResponseItem,
+);
+
+/**
+ * @summary List all brands (admin, all statuses)
+ */
+export const AdminListAllBrandsQueryParams = zod.object({
+  q: zod.coerce.string().optional(),
+  status: zod.enum(["pending", "approved", "rejected"]).optional(),
+});
+
+export const AdminListAllBrandsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  nameKana: zod.string().nullish(),
+  country: zod.string().nullish(),
+  description: zod.string().nullish(),
+  logoUrl: zod.string().nullish(),
+  status: zod.enum(["pending", "approved", "rejected"]),
+  source: zod.enum(["official", "user"]),
+  createdBy: zod.number().nullish(),
+  createdAt: zod.date().optional(),
+  updatedAt: zod.date().optional(),
+});
+export const AdminListAllBrandsResponse = zod.array(
+  AdminListAllBrandsResponseItem,
+);
+
+/**
+ * @summary Create product directly (admin, auto-approved)
+ */
+export const AdminCreateProductBody = zod.object({
+  brandId: zod.number(),
+  name: zod.string(),
+  category: zod.string(),
+  origin: zod.string().optional(),
+  cacaoPercentage: zod.number().optional(),
+  flavorProfile: zod.array(zod.string()).optional(),
+  description: zod.string().optional(),
+  imageUrl: zod.string().optional(),
+  price: zod.string().optional(),
+  shape: zod.string().optional(),
+  ingredients: zod.string().optional(),
+  salesChannel: zod.string().optional(),
+  method: zod.string().optional(),
+  certifications: zod.array(zod.string()).optional(),
+  sweetnessLevel: zod.number().optional(),
+  bitternessLevel: zod.number().optional(),
+  moodTags: zod.array(zod.string()).optional(),
+  sceneTags: zod.array(zod.string()).optional(),
+  pairingTags: zod.array(zod.string()).optional(),
+  status: zod.enum(["pending", "approved", "rejected"]).optional(),
+});
+
+/**
+ * @summary Update any product field (admin)
+ */
+export const AdminUpdateProductParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminUpdateProductBody = zod.object({
+  brandId: zod.number().optional(),
+  name: zod.string().optional(),
+  category: zod.string().optional(),
+  origin: zod.string().nullish(),
+  cacaoPercentage: zod.number().nullish(),
+  flavorProfile: zod.array(zod.string()).optional(),
+  description: zod.string().nullish(),
+  imageUrl: zod.string().nullish(),
+  price: zod.string().nullish(),
+  shape: zod.string().nullish(),
+  ingredients: zod.string().nullish(),
+  salesChannel: zod.string().nullish(),
+  method: zod.string().nullish(),
+  certifications: zod.array(zod.string()).optional(),
+  sweetnessLevel: zod.number().nullish(),
+  bitternessLevel: zod.number().nullish(),
+  moodTags: zod.array(zod.string()).optional(),
+  sceneTags: zod.array(zod.string()).optional(),
+  pairingTags: zod.array(zod.string()).optional(),
+  status: zod.enum(["pending", "approved", "rejected"]).optional(),
+});
+
+export const AdminUpdateProductResponse = zod.object({
+  id: zod.number(),
+  brandId: zod.number(),
+  name: zod.string(),
+  nameKana: zod.string().nullish(),
+  category: zod.string(),
+  origin: zod.string().nullish(),
+  cacaoPercentage: zod.number().nullish(),
+  flavorProfile: zod.array(zod.string()).optional(),
+  description: zod.string().nullish(),
+  imageUrl: zod.string().nullish(),
+  price: zod.string().nullish(),
+  shape: zod.string().nullish(),
+  ingredients: zod.string().nullish(),
+  salesChannel: zod.string().nullish(),
+  method: zod.string().nullish(),
+  certifications: zod.array(zod.string()).optional(),
+  sweetnessLevel: zod.number().nullish(),
+  bitternessLevel: zod.number().nullish(),
+  moodTags: zod.array(zod.string()).optional(),
+  sceneTags: zod.array(zod.string()).optional(),
+  pairingTags: zod.array(zod.string()).optional(),
+  status: zod.enum(["pending", "approved", "rejected"]),
+  source: zod.enum(["official", "user"]),
+  createdBy: zod.number().nullish(),
+  createdAt: zod.date().optional(),
+  updatedAt: zod.date().optional(),
+});
+
+/**
+ * @summary Delete a product and its reviews (admin)
+ */
+export const AdminDeleteProductParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary Create brand directly (admin, auto-approved)
+ */
+export const AdminCreateBrandBody = zod.object({
+  name: zod.string(),
+  nameKana: zod.string().optional(),
+  country: zod.string().optional(),
+  description: zod.string().optional(),
+  logoUrl: zod.string().optional(),
+  status: zod.enum(["pending", "approved", "rejected"]).optional(),
+});
+
+/**
+ * @summary Update any brand field (admin)
+ */
+export const AdminUpdateBrandParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminUpdateBrandBody = zod.object({
+  name: zod.string().optional(),
+  nameKana: zod.string().nullish(),
+  country: zod.string().nullish(),
+  description: zod.string().nullish(),
+  logoUrl: zod.string().nullish(),
+  status: zod.enum(["pending", "approved", "rejected"]).optional(),
+});
+
+export const AdminUpdateBrandResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  nameKana: zod.string().nullish(),
+  country: zod.string().nullish(),
+  description: zod.string().nullish(),
+  logoUrl: zod.string().nullish(),
+  status: zod.enum(["pending", "approved", "rejected"]),
+  source: zod.enum(["official", "user"]),
+  createdBy: zod.number().nullish(),
+  createdAt: zod.date().optional(),
+  updatedAt: zod.date().optional(),
+});
+
+/**
+ * @summary Delete a brand (admin, must have no products)
+ */
+export const AdminDeleteBrandParams = zod.object({
+  id: zod.coerce.number(),
+});
 
 /**
  * @summary Merge duplicate products (moves reviews to kept product)

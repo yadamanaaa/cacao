@@ -57,6 +57,13 @@ export type ProductWithBrand = Product & {
   brandName: string;
 };
 
+export interface ProductAiSummary {
+  productId: number;
+  /** AI-generated one-line summary of reviews; null if not enough reviews yet */
+  summary: string | null;
+  reviewCount: number;
+}
+
 export interface CreateProductBody {
   brandId: number;
   name: string;
@@ -114,6 +121,106 @@ export interface CreateBrandBody {
   country?: string;
   description?: string;
   logoUrl?: string;
+}
+
+export type AdminCreateProductBodyStatus =
+  (typeof AdminCreateProductBodyStatus)[keyof typeof AdminCreateProductBodyStatus];
+
+export const AdminCreateProductBodyStatus = {
+  pending: "pending",
+  approved: "approved",
+  rejected: "rejected",
+} as const;
+
+export interface AdminCreateProductBody {
+  brandId: number;
+  name: string;
+  category: string;
+  origin?: string;
+  cacaoPercentage?: number;
+  flavorProfile?: string[];
+  description?: string;
+  imageUrl?: string;
+  price?: string;
+  shape?: string;
+  ingredients?: string;
+  salesChannel?: string;
+  method?: string;
+  certifications?: string[];
+  sweetnessLevel?: number;
+  bitternessLevel?: number;
+  moodTags?: string[];
+  sceneTags?: string[];
+  pairingTags?: string[];
+  status?: AdminCreateProductBodyStatus;
+}
+
+export type AdminUpdateProductBodyStatus =
+  (typeof AdminUpdateProductBodyStatus)[keyof typeof AdminUpdateProductBodyStatus];
+
+export const AdminUpdateProductBodyStatus = {
+  pending: "pending",
+  approved: "approved",
+  rejected: "rejected",
+} as const;
+
+export interface AdminUpdateProductBody {
+  brandId?: number;
+  name?: string;
+  category?: string;
+  origin?: string | null;
+  cacaoPercentage?: number | null;
+  flavorProfile?: string[];
+  description?: string | null;
+  imageUrl?: string | null;
+  price?: string | null;
+  shape?: string | null;
+  ingredients?: string | null;
+  salesChannel?: string | null;
+  method?: string | null;
+  certifications?: string[];
+  sweetnessLevel?: number | null;
+  bitternessLevel?: number | null;
+  moodTags?: string[];
+  sceneTags?: string[];
+  pairingTags?: string[];
+  status?: AdminUpdateProductBodyStatus;
+}
+
+export type AdminCreateBrandBodyStatus =
+  (typeof AdminCreateBrandBodyStatus)[keyof typeof AdminCreateBrandBodyStatus];
+
+export const AdminCreateBrandBodyStatus = {
+  pending: "pending",
+  approved: "approved",
+  rejected: "rejected",
+} as const;
+
+export interface AdminCreateBrandBody {
+  name: string;
+  nameKana?: string;
+  country?: string;
+  description?: string;
+  logoUrl?: string;
+  status?: AdminCreateBrandBodyStatus;
+}
+
+export type AdminUpdateBrandBodyStatus =
+  (typeof AdminUpdateBrandBodyStatus)[keyof typeof AdminUpdateBrandBodyStatus];
+
+export const AdminUpdateBrandBodyStatus = {
+  pending: "pending",
+  approved: "approved",
+  rejected: "rejected",
+} as const;
+
+export interface AdminUpdateBrandBody {
+  name?: string;
+  nameKana?: string | null;
+  country?: string | null;
+  description?: string | null;
+  logoUrl?: string | null;
+  status?: AdminUpdateBrandBodyStatus;
 }
 
 export interface Store {
@@ -372,6 +479,10 @@ export type ListProductsParams = {
    * Filter by status (default: approved + pending)
    */
   status?: ListProductsStatus;
+  /**
+   * Filter by paired drink/food tag (e.g. コーヒー)
+   */
+  pairingDrink?: string;
 };
 
 export type ListProductsStatus =
@@ -399,6 +510,34 @@ export type ListBrandsParams = {
 export type SearchStoresParams = {
   input: string;
 };
+
+export type AdminListAllProductsParams = {
+  q?: string;
+  status?: AdminListAllProductsStatus;
+};
+
+export type AdminListAllProductsStatus =
+  (typeof AdminListAllProductsStatus)[keyof typeof AdminListAllProductsStatus];
+
+export const AdminListAllProductsStatus = {
+  pending: "pending",
+  approved: "approved",
+  rejected: "rejected",
+} as const;
+
+export type AdminListAllBrandsParams = {
+  q?: string;
+  status?: AdminListAllBrandsStatus;
+};
+
+export type AdminListAllBrandsStatus =
+  (typeof AdminListAllBrandsStatus)[keyof typeof AdminListAllBrandsStatus];
+
+export const AdminListAllBrandsStatus = {
+  pending: "pending",
+  approved: "approved",
+  rejected: "rejected",
+} as const;
 
 export type MergeProductsBody = {
   keepId: number;
@@ -482,77 +621,3 @@ export type UpdateDuplicateReportStatusBody = {
 export type PlacesAutocompleteParams = {
   input: string;
 };
-
-export type AdminListAllProductsParams = {
-  q?: string;
-  status?: 'pending' | 'approved' | 'rejected';
-};
-
-export type AdminListAllBrandsParams = {
-  q?: string;
-  status?: 'pending' | 'approved' | 'rejected';
-};
-
-export interface AdminCreateProductBody {
-  brandId: number;
-  name: string;
-  category: string;
-  origin?: string;
-  cacaoPercentage?: number;
-  flavorProfile?: string[];
-  description?: string;
-  imageUrl?: string;
-  price?: string;
-  shape?: string;
-  ingredients?: string;
-  salesChannel?: string;
-  method?: string;
-  certifications?: string[];
-  sweetnessLevel?: number;
-  bitternessLevel?: number;
-  moodTags?: string[];
-  sceneTags?: string[];
-  pairingTags?: string[];
-  status?: 'pending' | 'approved' | 'rejected';
-}
-
-export interface AdminUpdateProductBody {
-  brandId?: number;
-  name?: string;
-  category?: string;
-  origin?: string | null;
-  cacaoPercentage?: number | null;
-  flavorProfile?: string[];
-  description?: string | null;
-  imageUrl?: string | null;
-  price?: string | null;
-  shape?: string | null;
-  ingredients?: string | null;
-  salesChannel?: string | null;
-  method?: string | null;
-  certifications?: string[];
-  sweetnessLevel?: number | null;
-  bitternessLevel?: number | null;
-  moodTags?: string[];
-  sceneTags?: string[];
-  pairingTags?: string[];
-  status?: 'pending' | 'approved' | 'rejected';
-}
-
-export interface AdminCreateBrandBody {
-  name: string;
-  nameKana?: string;
-  country?: string;
-  description?: string;
-  logoUrl?: string;
-  status?: 'pending' | 'approved' | 'rejected';
-}
-
-export interface AdminUpdateBrandBody {
-  name?: string;
-  nameKana?: string | null;
-  country?: string | null;
-  description?: string | null;
-  logoUrl?: string | null;
-  status?: 'pending' | 'approved' | 'rejected';
-}

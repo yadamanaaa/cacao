@@ -6,7 +6,7 @@ import { requireAuth } from "../middleware/auth";
 const router: IRouter = Router();
 
 router.get("/products", async (req, res): Promise<void> => {
-  const { q, category, origin, brandId, minCacao, maxCacao, sweetnessLevel, status } = req.query;
+  const { q, category, origin, brandId, minCacao, maxCacao, sweetnessLevel, status, pairingDrink } = req.query;
 
   const conditions = [];
   if (typeof status === "string" && ["pending", "approved", "rejected"].includes(status)) {
@@ -48,6 +48,9 @@ router.get("/products", async (req, res): Promise<void> => {
   if (typeof sweetnessLevel === "string") {
     const v = parseInt(sweetnessLevel, 10);
     if (!isNaN(v)) conditions.push(eq(productsTable.sweetnessLevel, v));
+  }
+  if (typeof pairingDrink === "string" && pairingDrink) {
+    conditions.push(sql`${productsTable.pairingTags} && ARRAY[${pairingDrink}]::text[]`);
   }
 
   const products = await db

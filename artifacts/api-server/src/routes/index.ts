@@ -12,6 +12,7 @@ import diagnosisRouter from "./diagnosis";
 import placesRouter from "./places";
 import wishlistRouter from "./wishlist";
 import analyticsRouter from "./analytics";
+import aiSummaryRouter from "./ai-summary";
 
 const router: IRouter = Router();
 
@@ -28,5 +29,6 @@ router.use(diagnosisRouter);
 router.use(placesRouter);
 router.use(wishlistRouter);
 router.use(analyticsRouter);
+router.use(aiSummaryRouter);
 
 export default router;

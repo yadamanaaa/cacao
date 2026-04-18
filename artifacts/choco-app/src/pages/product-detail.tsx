@@ -7,8 +7,10 @@ import {
   getGetBrandQueryKey,
   useListProductReviews,
   useCreateReviewReport,
+  useGetProductAiSummary,
   getListProductReviewsQueryKey,
 } from "@workspace/api-client-react";
+import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
@@ -25,6 +27,9 @@ export default function ProductDetailPage() {
     query: { queryKey: getGetBrandQueryKey(brandId), enabled: !!product?.brandId },
   });
   const { data: reviews } = useListProductReviews(id);
+  const { data: aiSummary, isLoading: aiSummaryLoading } = useGetProductAiSummary(id, {
+    query: { enabled: id > 0 },
+  });
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showShopPicker, setShowShopPicker] = useState(false);
@@ -176,6 +181,33 @@ export default function ProductDetailPage() {
           </div>
         </section>
       )}
+
+      <section className="mb-10">
+        <SectionHeader label="REVIEW SUMMARY" sub="AIによるレビューまとめ" />
+        <div className="mt-6 bg-gradient-to-br from-primary/10 to-secondary/10 border border-primary/20 rounded-2xl p-5">
+          <div className="flex items-start gap-3">
+            <div className="shrink-0 w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center">
+              <Sparkles className="w-4 h-4 text-primary" />
+            </div>
+            <div className="flex-1 min-w-0">
+              {aiSummaryLoading ? (
+                <p className="text-sm text-muted-foreground italic">レビューを分析しています...</p>
+              ) : aiSummary?.summary ? (
+                <>
+                  <p className="text-foreground/90 leading-relaxed">{aiSummary.summary}</p>
+                  <p className="text-[10px] text-muted-foreground mt-2">
+                    {aiSummary.reviewCount}件のレビューを参考にAIが生成しました
+                  </p>
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  まとめを生成するにはレビューが3件以上必要です（現在 {aiSummary?.reviewCount ?? 0} 件）。
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section className="mb-10">
         <SectionHeader label="SENSORY AVERAGE" sub="ユーザー感覚評価の平均" />
